@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Poker do Zero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0e;--card:#111118;--border:#1f1f2a;--gold:#d4a843;--green:#2ecc71;--red:#e8392d;--text:#ede5d5;--muted:#9892a8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,sans-serif;min-height:100vh;padding:0 max(16px,env(safe-area-inset-left,0px));}
+.hero{text-align:center;padding:60px 0 40px;}
+.hero-suit{font-size:48px;margin-bottom:16px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,42px);color:var(--gold);margin-bottom:8px;}
+.hero p{font-size:15px;color:var(--muted);max-width:480px;margin:0 auto;line-height:1.6;}
+.products{display:grid;grid-template-columns:1fr;gap:16px;max-width:860px;margin:0 auto 60px;}
+@media(min-width:600px){.products{grid-template-columns:repeat(3,1fr);}}
+.product-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;text-decoration:none;color:inherit;transition:all .2s;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;}
+.product-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.pc-treinador::before{background:linear-gradient(90deg,var(--gold),#b8860b);}
+.pc-guia::before{background:linear-gradient(90deg,var(--green),#1a9e55);}
+.pc-tracker::before{background:linear-gradient(90deg,var(--red),#b02820);}
+.product-card:hover{border-color:var(--gold);transform:translateY(-2px);}
+.pc-icon{font-size:32px;}
+.pc-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;padding:3px 8px;border-radius:4px;display:inline-block;margin-bottom:4px;}
+.pc-treinador .pc-label{background:rgba(212,168,67,.15);color:var(--gold);}
+.pc-guia .pc-label{background:rgba(46,204,113,.15);color:var(--green);}
+.pc-tracker .pc-label{background:rgba(232,57,45,.15);color:var(--red);}
+.pc-title{font-family:'Playfair Display',serif;font-size:19px;line-height:1.3;}
+.pc-desc{font-size:13px;color:var(--muted);line-height:1.5;flex:1;}
+.pc-cta{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-top:4px;}
+.pc-treinador .pc-cta{color:var(--gold);}
+.pc-guia .pc-cta{color:var(--green);}
+.pc-tracker .pc-cta{color:var(--red);}
+.footer{text-align:center;padding:20px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-suit">♠</div>
+  <h1>Poker do Zero</h1>
+  <p>Sua biblioteca completa para aprender poker do zero à primeira mesa de dinheiro real.</p>
+</div>
+
+<div class="products">
+  <a class="product-card pc-treinador" href="treinador/">
+    <div class="pc-icon">🎓</div>
+    <div>
+      <div class="pc-label">14 Capítulos</div>
+      <div class="pc-title">Treinador Interativo de Poker</div>
+    </div>
+    <div class="pc-desc">Do básico ao avançado — hierarquia de mãos, pot odds, estratégia, psicologia, torneios e muito mais. Com quizzes interativos e simuladores.</div>
+    <div class="pc-cta">Acessar treinador →</div>
+  </a>
+
+  <a class="product-card pc-guia" href="guia/">
+    <div class="pc-icon">🃏</div>
+    <div>
+      <div class="pc-label">5 Seções</div>
+      <div class="pc-title">Guia de Decisão de Mesa</div>
+    </div>
+    <div class="pc-desc">Referência rápida para usar durante o jogo. As 10 mãos, ranges por posição, calculadora de pot odds e checklist de decisão.</div>
+    <div class="pc-cta">Abrir guia →</div>
+  </a>
+
+  <a class="product-card pc-tracker" href="tracker/">
+    <div class="pc-icon">📊</div>
+    <div>
+      <div class="pc-label">Dashboard Completo</div>
+      <div class="pc-title">Sistema de Tracking de Sessões</div>
+    </div>
+    <div class="pc-desc">Registre suas sessões, acompanhe bankroll, win rate e hourly rate. Identifique seus erros mais frequentes e evolua como jogador.</div>
+    <div class="pc-cta">Acessar tracker →</div>
+  </a>
+</div>
+
+<div class="footer">
+  Poker do Zero &copy; 2026 — Todos os materiais são de uso pessoal do comprador.
+</div>
+</body>
+</html>

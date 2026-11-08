@@ -1,0 +1,2589 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Poker do Zero — Treinador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===== DESIGN SYSTEM: Poker Trainer ===== */
+:root {
+  color-scheme: dark;
+  --bg:#0a0a0e; --bg2:#111118; --bg3:#181820; --bg4:#1f1f2a;
+  --fg:#ede5d5; --fg2:#9892a8; --fg3:#3e3a4e;
+  --red:#e8392d; --red2:rgba(232,57,45,.22); --red3:rgba(232,57,45,.10);
+  --gold:#d4a843; --gold2:rgba(212,168,67,.18); --gold3:rgba(212,168,67,.09);
+  --green:#2ecc71; --green2:rgba(46,204,113,.22);
+  --orange:#f97316; --orange2:rgba(249,115,22,.18); --orange3:rgba(249,115,22,.09);
+  --blue:#3b82f6; --blue2:rgba(59,130,246,.18); --blue3:rgba(59,130,246,.09);
+  --purple:#a855f7; --purple2:rgba(168,85,247,.18); --purple3:rgba(168,85,247,.09);
+  --cyan:#22d3ee; --cyan2:rgba(34,211,238,.18); --cyan3:rgba(34,211,238,.09);
+  --border:#21212e; --border2:#181820;
+  --fd:'Playfair Display',Georgia,serif;
+  --fb:'Inter',-apple-system,sans-serif;
+  --r:8px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--fb);font-size:16px;
+  line-height:1.65;margin:0;-webkit-font-smoothing:antialiased;
+  padding-left:max(0px,env(safe-area-inset-left,0px));
+  padding-right:max(0px,env(safe-area-inset-right,0px));padding-block:0}
+
+/* NAV */
+.nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:200;
+  background:rgba(10,10,14,.95);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));}
+.nav-row{max-width:860px;margin:0 auto;display:flex;align-items:center;
+  justify-content:space-between;height:52px;gap:12px}
+.nav-brand{font-family:var(--fd);font-size:14px;font-weight:700;
+  color:var(--fg);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.nav-brand .r{color:var(--red)}
+.prog-bar-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.prog-bar{flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));
+  border-radius:2px;transition:width .4s ease}
+.prog-pct{font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap;
+  font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.nav-menu{display:flex;gap:2px}
+.nav-btn{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  padding:5px 8px;border-radius:4px;cursor:pointer;border:none;background:none;
+  color:var(--fg2);white-space:nowrap;transition:color .15s,background .15s}
+.nav-btn:hover{color:var(--fg);background:var(--bg4)}
+.nav-btn.on{color:var(--red)}
+@media(max-width:620px){.nav-menu{display:none}}
+
+/* WRAP */
+.wrap{max-width:860px;margin:0 auto;
+  padding-top:calc(52px + env(safe-area-inset-top,0px))}
+
+/* SECTION */
+.sec{padding-block:80px;border-bottom:1px solid var(--border2);
+  scroll-margin-top:calc(52px + env(safe-area-inset-top,0px) + 20px)}
+.sec:last-child{border-bottom:none}
+.sec-pad{padding-left:max(20px,env(safe-area-inset-left,0px));
+  padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+/* COVER */
+.cover{min-height:calc(100vh - 52px);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding-block:60px;
+  position:relative;overflow:hidden}
+.cover::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 50% 100%,rgba(192,57,43,.07),transparent),
+  radial-gradient(ellipse 60% 40% at 20% 30%,rgba(201,168,76,.04),transparent);pointer-events:none}
+.cover-suits{font-size:32px;letter-spacing:16px;margin-bottom:32px;opacity:.35}
+.cover-tag{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px}
+.cover-title{font-family:var(--fd);font-size:clamp(52px,10vw,80px);font-weight:700;
+  line-height:1;letter-spacing:-.03em;margin:0 0 8px}
+.cover-title span{color:var(--red)}
+.cover-sub{font-family:var(--fd);font-size:clamp(18px,3vw,24px);font-style:italic;
+  color:var(--fg2);margin:0 0 32px;max-width:500px}
+.feature-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:40px}
+.pill{background:var(--bg3);border:1px solid var(--border);border-radius:100px;
+  padding:6px 14px;font-size:12px;font-weight:600;color:var(--fg2)}
+.pill span{margin-right:4px}
+.cta-btn{background:var(--red);color:#fff;border:none;border-radius:var(--r);
+  padding:14px 32px;font-size:15px;font-weight:700;cursor:pointer;
+  transition:background .15s,transform .1s;letter-spacing:.02em}
+.cta-btn:hover{background:#a93224;transform:translateY(-1px)}
+.cta-btn:active{transform:translateY(0)}
+
+/* CHAPTER HEADER */
+.ch{margin-bottom:48px}
+.ch-eye{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--red);display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ch-eye::before{content:'';width:24px;height:2px;background:var(--red);border-radius:1px}
+.ch-num{font-family:var(--fd);font-size:clamp(64px,12vw,88px);font-weight:700;
+  line-height:1;color:var(--fg3);letter-spacing:-.04em;margin-bottom:-12px}
+.ch-title{font-family:var(--fd);font-size:clamp(26px,4vw,38px);font-weight:700;
+  line-height:1.2;color:var(--fg);text-wrap:balance;margin:0}
+
+/* CHAPTER COLOR CODING */
+/* caps 1-2: red (fundamentos) — default */
+#cap3 .ch-eye,#cap6 .ch-eye,#cap7 .ch-eye{color:var(--gold)}
+#cap3 .ch-eye::before,#cap6 .ch-eye::before,#cap7 .ch-eye::before{background:var(--gold)}
+#cap3 .ch-num,#cap6 .ch-num,#cap7 .ch-num{color:rgba(212,168,67,.12)}
+#cap4 .ch-eye,#cap5 .ch-eye{color:var(--cyan)}
+#cap4 .ch-eye::before,#cap5 .ch-eye::before{background:var(--cyan)}
+#cap4 .ch-num,#cap5 .ch-num{color:rgba(34,211,238,.10)}
+#cap4 .quiz-title,#cap5 .quiz-title{color:var(--cyan)}
+#cap8 .ch-eye,#cap9 .ch-eye{color:var(--orange)}
+#cap8 .ch-eye::before,#cap9 .ch-eye::before{background:var(--orange)}
+#cap8 .ch-num,#cap9 .ch-num{color:rgba(249,115,22,.10)}
+#cap8 .quiz-title,#cap9 .quiz-title{color:var(--orange)}
+#cap8 .ec-lbl,#cap9 .ec-lbl{color:var(--orange)}
+#cap10 .ch-eye{color:var(--purple)}
+#cap10 .ch-eye::before{background:var(--purple)}
+#cap10 .ch-num{color:rgba(168,85,247,.10)}
+#cap10 .quiz-title{color:var(--purple)}
+#cap10 .ec-lbl{color:var(--purple)}
+#cap11 .ch-eye{color:var(--blue)}
+#cap11 .ch-eye::before{background:var(--blue)}
+#cap11 .ch-num{color:rgba(59,130,246,.10)}
+#cap11 .quiz-title,#cap11 .calc-btn{color:#0a0a0e}
+#cap11 .quiz-title{color:var(--blue)}
+#cap11 .calc-btn{background:var(--blue)}
+#cap12 .ch-eye{color:var(--green)}
+#cap12 .ch-eye::before{background:var(--green)}
+#cap12 .ch-num{color:rgba(46,204,113,.10)}
+#cap12 .quiz-title{color:var(--green)}
+#cap12 .ec-lbl{color:var(--green)}
+
+/* TYPOGRAPHY */
+h2{font-family:var(--fd);font-size:22px;font-weight:700;color:var(--fg);
+  margin:48px 0 16px;padding-top:32px;border-top:1px solid var(--border)}
+h2.nt{border-top:none;padding-top:0;margin-top:0}
+h3{font-family:var(--fd);font-size:18px;font-weight:600;color:var(--fg);margin:32px 0 12px}
+p{margin:0 0 20px;line-height:1.75;max-width:66ch}
+p:last-child{margin-bottom:0}
+strong{color:var(--fg);font-weight:600}
+em{font-style:italic;color:var(--fg2)}
+
+/* CALLOUT */
+.box{border-radius:var(--r);padding:20px 24px;margin:24px 0}
+.box-red{background:var(--red3);border-left:3px solid var(--red)}
+.box-gold{background:var(--gold3);border-left:3px solid var(--gold)}
+.box-plain{background:var(--bg3);border:1px solid var(--border)}
+.box-label{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  margin-bottom:10px}
+.box-red .box-label{color:var(--red)}.box-gold .box-label{color:var(--gold)}
+.box-plain .box-label{color:var(--fg2)}
+.box p{max-width:none;margin-bottom:12px}.box p:last-child{margin-bottom:0}
+
+/* STEPS */
+.steps{display:grid;gap:8px;margin:20px 0}
+.step{display:flex;gap:16px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 18px}
+.step-n{font-family:var(--fd);font-size:22px;font-weight:700;color:var(--red);
+  line-height:1;min-width:28px}
+.step-b{flex:1;min-width:0}
+.step-t{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--fg);margin-bottom:3px}
+.step-d{font-size:14px;color:var(--fg2);line-height:1.55;margin:0}
+
+/* ACTIONS TABLE */
+.at{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;margin:20px 0}
+.at-h{display:grid;grid-template-columns:110px 1fr;gap:0;background:var(--bg4)}
+.at-hc{padding:8px 16px;font-size:10px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--fg2)}
+.at-row{display:grid;grid-template-columns:110px 1fr;border-top:1px solid var(--border2)}
+.at-k{padding:10px 16px;font-size:13px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--gold)}
+.at-v{padding:10px 16px;font-size:13px;color:var(--fg2)}
+
+/* HANDS LIST */
+.hl{display:grid;gap:2px;margin:20px 0}
+.hi{display:flex;align-items:center;gap:14px;background:var(--bg3);
+  border:1px solid var(--border2);border-radius:6px;padding:10px 14px}
+.hi:first-child{border-color:var(--gold);background:var(--gold2)}
+.hi:nth-child(2){border-color:var(--red);background:var(--red2)}
+.hi-rk{font-family:var(--fd);font-size:18px;font-weight:700;color:var(--fg3);
+  min-width:26px;text-align:center;line-height:1}
+.hi:first-child .hi-rk{color:var(--gold)}.hi:nth-child(2) .hi-rk{color:var(--red)}
+.hi-info{flex:1;min-width:0}
+.hi-nm{font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--fg)}
+.hi-ex{font-size:11px;color:var(--fg2);font-family:Georgia,serif}
+.hi-rar{font-size:10px;color:var(--fg2);text-align:right;min-width:72px}
+
+/* TIER CARDS */
+.tier{margin:20px 0}
+.tier-t{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.tier-t.g{color:var(--gold)}.tier-t.r{color:var(--red)}.tier-t.m{color:var(--fg2)}
+.hcards{display:flex;flex-wrap:wrap;gap:6px}
+.hc{background:var(--bg4);border:1px solid var(--border);border-radius:5px;
+  padding:5px 10px;font-size:13px;font-weight:600;font-family:Georgia,serif;color:var(--fg)}
+.hc.p{border-color:rgba(201,168,76,.4);background:var(--gold3);color:var(--gold)}
+
+/* POSITION */
+.pos-wrap{display:flex;flex-direction:column;gap:3px;margin:20px 0}
+.pos{display:flex;align-items:center;gap:12px;padding:10px 14px;
+  border-radius:6px;background:var(--bg3);border:1px solid var(--border2)}
+.pos.best{border-color:rgba(201,168,76,.35);background:var(--gold3)}
+.pos.worst{opacity:.6}
+.pos-l{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;min-width:62px}
+.pos.best .pos-l{color:var(--gold)}.pos.good .pos-l{color:var(--fg)}
+.pos.worst .pos-l{color:var(--fg2)}
+.pos-d{font-size:13px;color:var(--fg2);flex:1;min-width:0}
+.pos-b{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 7px;border-radius:100px;background:var(--bg4);color:var(--fg2)}
+.pos.best .pos-b{background:rgba(201,168,76,.2);color:var(--gold)}
+
+/* ERROR CARDS */
+.ec{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;margin-bottom:8px}
+.ec-h{display:flex;align-items:center;gap:10px;padding:10px 16px;
+  background:var(--bg4);border-bottom:1px solid var(--border2)}
+.ec-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+.ec-ttl{font-size:14px;font-weight:600;color:var(--fg);margin-left:auto}
+.ec-b{padding:14px 16px}
+.ec-p{font-size:13px;color:var(--fg2);margin-bottom:10px;max-width:none}
+.ec-s{display:flex;gap:8px;font-size:13px;color:var(--fg);max-width:none}
+.ec-s::before{content:'→';color:var(--gold);flex-shrink:0}
+
+/* 7 DAY PLAN */
+.days{display:grid;gap:8px;margin:20px 0}
+.day{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.day.done{border-color:rgba(39,174,96,.3);background:rgba(39,174,96,.04)}
+.day-h{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
+.day-n{font-family:var(--fd);font-size:22px;font-weight:700;color:var(--red);line-height:1;min-width:28px}
+.day.done .day-n{color:var(--green)}
+.day-info{flex:1}
+.day-lbl{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--fg2);margin-bottom:2px}
+.day-ttl{font-size:15px;font-weight:600;color:var(--fg)}
+.day-ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);
+  background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .2s;color:transparent;font-size:11px;font-weight:700}
+.day-ck.done{background:var(--green);border-color:var(--green);color:#fff}
+.day-b{padding:0 16px 14px;border-top:1px solid var(--border2)}
+.day-tasks{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:5px}
+.day-task{display:flex;gap:8px;font-size:13px;color:var(--fg2);line-height:1.5}
+.day-task::before{content:'→';color:var(--red);flex-shrink:0;margin-top:1px}
+.day-meta{margin-top:10px;padding-top:10px;border-top:1px solid var(--border2);
+  font-size:11px;color:var(--gold);font-weight:600;letter-spacing:.04em}
+
+/* BANKROLL CALC */
+.calc{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  padding:24px;margin:20px 0}
+.calc-title{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--fg2);margin-bottom:16px}
+.calc-row{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.calc-field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:140px}
+.calc-label{font-size:12px;font-weight:600;color:var(--fg2);letter-spacing:.05em}
+.calc-input{background:var(--bg4);border:1px solid var(--border);border-radius:6px;
+  padding:10px 14px;font-size:16px;font-weight:600;color:var(--fg);font-family:var(--fb);
+  width:100%;outline:none;transition:border-color .15s}
+.calc-input:focus{border-color:var(--gold)}
+.calc-btn{background:var(--gold);color:#0a0a0e;border:none;border-radius:6px;
+  padding:11px 20px;font-size:13px;font-weight:700;cursor:pointer;
+  letter-spacing:.03em;transition:background .15s;white-space:nowrap}
+.calc-btn:hover{background:#b8943e}
+.calc-result{margin-top:16px;padding:16px;background:var(--bg4);border-radius:6px;
+  display:none}
+.calc-result.show{display:block}
+.calc-r-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--fg2);margin-bottom:4px}
+.calc-r-val{font-family:var(--fd);font-size:28px;font-weight:700;color:var(--gold)}
+.calc-r-sub{font-size:12px;color:var(--fg2);margin-top:4px}
+
+/* QUIZ */
+.quiz{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;margin:32px 0 0}
+.quiz-header{background:var(--bg4);padding:14px 20px;display:flex;
+  align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.quiz-title{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--red)}
+.quiz-score{font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.quiz-body{padding:24px}
+.q-num{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--fg2);margin-bottom:10px}
+.q-text{font-size:16px;font-weight:600;color:var(--fg);line-height:1.5;margin-bottom:20px;
+  max-width:none}
+.q-opts{display:grid;gap:8px}
+.q-opt{background:var(--bg4);border:1px solid var(--border);border-radius:var(--r);
+  padding:12px 16px;font-size:14px;color:var(--fg);cursor:pointer;text-align:left;
+  transition:border-color .15s,background .15s;line-height:1.4;width:100%}
+.q-opt:hover:not(:disabled){background:var(--bg4);border-color:var(--fg2)}
+.q-opt.correct{background:rgba(46,204,113,.28);border-color:var(--green);color:#d4fde4;font-weight:600}
+.q-opt.wrong{background:rgba(232,57,45,.28);border-color:var(--red);color:var(--fg)}
+.q-opt:disabled{cursor:default}
+.q-feedback{margin-top:16px;padding:14px 18px;border-radius:6px;font-size:13px;
+  line-height:1.6;display:none}
+.q-feedback.show{display:block}
+.q-feedback.ok{background:rgba(46,204,113,.18);color:#c5f0d0;border-left:4px solid var(--green);font-weight:500}
+.q-feedback.no{background:rgba(232,57,45,.18);color:#fbd5d2;border-left:4px solid var(--red);font-weight:500}
+.quiz-nav{display:flex;align-items:center;justify-content:space-between;
+  margin-top:20px;padding-top:16px;border-top:1px solid var(--border2)}
+.quiz-nav-btn{background:var(--bg4);border:1px solid var(--border);border-radius:6px;
+  padding:9px 18px;font-size:13px;font-weight:600;color:var(--fg2);cursor:pointer;
+  transition:all .15s}
+.quiz-nav-btn:hover:not(:disabled){color:var(--fg);border-color:var(--fg2)}
+.quiz-nav-btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.quiz-nav-btn.primary:hover:not(:disabled){background:#a93224}
+.quiz-nav-btn:disabled{opacity:.4;cursor:default}
+.quiz-result{padding:24px;text-align:center;display:none}
+.quiz-result.show{display:block}
+.qr-score{font-family:var(--fd);font-size:52px;font-weight:700;line-height:1;
+  margin-bottom:8px}
+.qr-score.pass{color:var(--green)}.qr-score.fail{color:var(--red)}
+.qr-msg{font-size:15px;color:var(--fg2);margin-bottom:20px}
+.qr-btn{background:var(--red);color:#fff;border:none;border-radius:6px;
+  padding:11px 24px;font-size:14px;font-weight:700;cursor:pointer;
+  transition:background .15s}
+.qr-btn:hover{background:#a93224}
+.quiz-done-badge{display:inline-flex;align-items:center;gap:6px;
+  background:var(--green2);border:1px solid var(--green);border-radius:100px;
+  padding:4px 12px;font-size:11px;font-weight:700;color:var(--green);
+  letter-spacing:.06em;text-transform:uppercase;margin-left:auto}
+
+/* HAND TRAINER */
+.trainer{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;margin:32px 0 0}
+.trainer-h{background:var(--bg4);padding:14px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between}
+.trainer-title{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gold)}
+.trainer-score{font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.trainer-body{padding:24px}
+.trainer-q{font-size:15px;font-weight:600;color:var(--fg);margin-bottom:20px;text-align:center}
+.hand-duel{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.hd-card{background:var(--bg4);border:2px solid var(--border);border-radius:var(--r);
+  padding:18px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;
+  display:flex;flex-direction:column;gap:4px}
+.hd-card:hover:not(.picked){border-color:var(--gold);background:var(--gold3)}
+.hd-card.correct{border-color:var(--green);background:var(--green2)}
+.hd-card.wrong{border-color:var(--red);background:var(--red2)}
+.hd-card.picked{border-color:var(--fg2)}
+.hd-name{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--fg)}
+.hd-cards{font-family:Georgia,serif;font-size:16px;color:var(--fg2);letter-spacing:2px}
+.hd-vs{font-family:var(--fd);font-size:22px;font-weight:700;color:var(--fg3);
+  text-align:center;user-select:none}
+.trainer-fb{margin-top:16px;padding:12px 16px;border-radius:6px;font-size:13px;
+  line-height:1.55;display:none;text-align:center}
+.trainer-fb.show{display:block}
+.trainer-fb.ok{background:var(--green2);color:#a8f0c0;border-left:3px solid var(--green)}
+.trainer-fb.no{background:var(--red2);color:var(--fg);border-left:3px solid var(--red)}
+.trainer-next{display:none;width:100%;margin-top:14px;background:var(--bg4);
+  border:1px solid var(--border);border-radius:6px;padding:10px;
+  font-size:13px;font-weight:600;color:var(--fg2);cursor:pointer;
+  transition:all .15s;text-align:center}
+.trainer-next.show{display:block}
+.trainer-next:hover{color:var(--fg);border-color:var(--fg2)}
+.trainer-done{padding:24px;text-align:center;display:none}
+.trainer-done.show{display:block}
+
+/* DECISION SIM */
+.dsim{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;margin:32px 0 0}
+.dsim-h{background:var(--bg4);padding:14px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between}
+.dsim-title{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--red)}
+.dsim-body{padding:24px}
+.scenario{background:var(--bg4);border-radius:var(--r);padding:16px 20px;margin-bottom:20px}
+.scenario-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.sc-field{display:flex;flex-direction:column;gap:3px}
+.sc-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fg2)}
+.sc-val{font-size:14px;font-weight:600;color:var(--fg);font-family:Georgia,serif}
+.sc-val .r{color:var(--red)}.sc-val .b{color:var(--fg2)}
+.scenario-desc{font-size:14px;color:var(--fg2);line-height:1.6;margin:0}
+.dsim-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:0}
+@media(max-width:460px){.dsim-actions{grid-template-columns:1fr 1fr}}
+.da-btn{background:var(--bg4);border:1px solid var(--border);border-radius:var(--r);
+  padding:11px 8px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--fg2);cursor:pointer;transition:all .15s;text-align:center;width:100%}
+.da-btn:hover:not(:disabled){color:var(--fg);border-color:var(--fg2)}
+.da-btn.optimal{background:var(--green2);border-color:var(--green);color:#a8f0c0}
+.da-btn.ok-choice{background:var(--gold2);border-color:var(--gold);color:var(--gold)}
+.da-btn.poor{background:var(--red2);border-color:var(--red);color:var(--fg)}
+.da-btn:disabled{cursor:default}
+.dsim-fb{margin-top:16px;padding:14px 16px;border-radius:6px;font-size:14px;
+  line-height:1.65;display:none}
+.dsim-fb.show{display:block}
+.dsim-fb.opt{background:var(--green2);border-left:3px solid var(--green)}
+.dsim-fb.sub{background:var(--gold2);border-left:3px solid var(--gold)}
+.dsim-fb.bad{background:var(--red2);border-left:3px solid var(--red)}
+.dsim-next{display:none;margin-top:14px;background:var(--bg4);border:1px solid var(--border);
+  border-radius:6px;padding:10px;font-size:13px;font-weight:600;color:var(--fg2);
+  cursor:pointer;transition:all .15s;text-align:center;width:100%}
+.dsim-next.show{display:block}
+.dsim-next:hover{color:var(--fg);border-color:var(--fg2)}
+.dsim-done{padding:24px;text-align:center;display:none}
+.dsim-done.show{display:block}
+
+/* PULLQUOTE */
+.pq{text-align:center;padding:48px 20px;position:relative}
+.pq::before{content:'\201C';font-family:var(--fd);font-size:88px;font-weight:700;
+  color:var(--fg3);position:absolute;top:-16px;left:0;line-height:1}
+.pq-t{font-family:var(--fd);font-size:clamp(18px,3vw,22px);font-style:italic;
+  color:var(--fg);line-height:1.5;max-width:56ch;margin:0 auto 14px;position:relative;z-index:1}
+.pq-a{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--fg2)}
+
+/* CONCLUSION CTA */
+.cta-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  padding:32px;text-align:center;margin-top:40px;position:relative;overflow:hidden}
+.cta-box::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0,rgba(201,168,76,.06),transparent 60%);pointer-events:none}
+.cta-box h2{font-family:var(--fd);border:none;padding:0;margin:0 0 12px;position:relative}
+.cta-desc{font-size:14px;color:var(--fg2);max-width:460px;margin:0 auto 20px;line-height:1.65;position:relative}
+.cta-steps{list-style:none;padding:0;display:grid;gap:8px;text-align:left;
+  max-width:380px;margin:0 auto 24px;counter-reset:cs;position:relative}
+.cta-steps li{display:flex;gap:10px;font-size:14px;color:var(--fg2);counter-increment:cs}
+.cta-steps li::before{content:counter(cs);color:var(--gold);font-weight:700;
+  font-family:var(--fd);min-width:18px;margin-top:1px}
+.upsell{background:var(--bg4);border:1px solid rgba(201,168,76,.2);border-radius:6px;
+  padding:12px 20px;display:inline-block;font-size:13px;position:relative}
+.upsell strong{color:var(--gold)}
+
+/* BONUS */
+.bonus{background:var(--bg4);border:1px solid rgba(201,168,76,.2);
+  border-radius:var(--r);padding:20px 24px;margin-top:24px}
+.bonus-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.bonus-badge{background:rgba(201,168,76,.2);color:var(--gold);font-size:10px;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 8px;border-radius:100px}
+.bonus-ttl{font-size:15px;font-weight:600;color:var(--fg)}
+.bonus-items{list-style:none;padding:0;display:grid;gap:6px}
+.bonus-items li{display:flex;gap:10px;font-size:13px;color:var(--fg2)}
+.bonus-items li::before{content:'✦';color:var(--gold);font-size:9px;margin-top:4px;flex-shrink:0}
+
+/* FOOTER */
+.footer{text-align:center;padding:32px 20px;border-top:1px solid var(--border)}
+.footer-suits{font-size:18px;color:var(--fg3);letter-spacing:10px;margin-bottom:8px}
+.footer-t{font-size:10px;color:var(--fg3);letter-spacing:.08em;text-transform:uppercase}
+
+/* ORN */
+.orn{text-align:center;color:var(--fg3);font-size:13px;letter-spacing:12px;
+  margin:40px 0;user-select:none}
+
+/* PROGRESS RING */
+.prog-ring{display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;text-align:center}
+.ring-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fg2)}
+
+/* CONTEUDO GRID */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:8px;margin:20px 0}
+.cgrid-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.cgrid-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--fg2);margin-bottom:4px}
+.cgrid-val{font-size:13px;color:var(--fg);line-height:1.5}
+
+/* GLOSSARY TOOLTIPS */
+.pterm{border-bottom:1px dashed rgba(212,168,67,.55);cursor:help;color:inherit;
+  transition:border-color .15s}
+.pterm:hover,.pterm.tip-on{border-color:var(--gold)}
+#glossary-tip{position:fixed;background:var(--bg2);border:1px solid var(--border);
+  border-top:2px solid var(--gold);border-radius:var(--r);padding:12px 16px;
+  font-size:12px;line-height:1.6;color:var(--fg);max-width:260px;min-width:180px;
+  z-index:900;pointer-events:none;opacity:0;transition:opacity .15s;
+  font-family:var(--fb);box-shadow:0 12px 32px rgba(0,0,0,.7);text-align:left}
+#glossary-tip.show{opacity:1}
+.gt-term{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:5px}
+.gt-def{color:var(--fg2)}
+
+/* LABORATORIO DE EXERCICIOS */
+.exr{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;margin-bottom:14px}
+.exr-lvl{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--fg2);margin-bottom:6px}
+.exr-q{font-size:15px;font-weight:600;color:var(--fg);margin-bottom:12px;line-height:1.5}
+.exr-cards{font-family:monospace;font-size:17px;letter-spacing:.06em;margin:8px 0;color:var(--fg)}
+.exr-cards .r{color:var(--red)}.exr-cards .b{color:var(--blue)}
+.exr-btn{background:var(--bg4);border:1px solid var(--border);color:var(--fg2);font-size:12px;font-weight:600;
+  letter-spacing:.06em;padding:7px 16px;border-radius:6px;cursor:pointer;transition:all .15s}
+.exr-btn:hover{background:var(--gold2);border-color:var(--gold);color:var(--gold)}
+.exr-ans{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border2)}
+.exr-ans.open{display:block}
+.exr-ans .verdict{font-weight:700;font-size:14px;margin-bottom:6px}
+.exr-ans .verdict.ok{color:var(--green)}.exr-ans .verdict.no{color:var(--red)}.exr-ans .verdict.dep{color:var(--gold)}
+.exr-ans .why{font-size:13px;color:var(--fg2);line-height:1.6}
+.exr-ans .math{background:var(--bg2);border-left:3px solid var(--gold);padding:10px 14px;border-radius:0 6px 6px 0;
+  font-size:13px;color:var(--fg2);margin-top:10px;font-family:monospace;line-height:1.7}
+.lab-lvl-hdr{margin:28px 0 10px;display:flex;align-items:center;gap:10px}
+.lab-lvl-hdr span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;
+  border-radius:20px;background:var(--bg3);color:var(--fg2);border:1px solid var(--border)}
+.lab-lvl-hdr .dot{flex:1;height:1px;background:var(--border)}
+
+/* RANGE CHART */
+.range-wrap{overflow-x:auto;margin:24px 0;border-radius:var(--r);background:var(--bg3);border:1px solid var(--border)}
+.range-controls{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center}
+.range-controls-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fg2);margin-right:4px;white-space:nowrap}
+.range-btn{padding:5px 13px;border-radius:100px;border:1px solid var(--border);background:var(--bg4);color:var(--fg2);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.range-btn.on{background:var(--gold);border-color:var(--gold);color:#0a0a0e}
+.range-btn:hover:not(.on){color:var(--fg);border-color:var(--fg2)}
+.range-grid{padding:8px;display:grid;grid-template-columns:repeat(13,1fr);gap:2px;min-width:360px}
+.rg-cell{aspect-ratio:1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;cursor:default;transition:background .2s;letter-spacing:-.02em;padding:1px;line-height:1}
+.rg-cell.play{background:var(--green);color:#fff}
+.rg-cell.maybe{background:rgba(201,168,76,.22);color:var(--gold);border:1px solid rgba(201,168,76,.2)}
+.rg-cell.fold{background:var(--bg4);color:var(--fg3)}
+.rg-cell:hover{opacity:.75}
+.range-legend{display:flex;gap:16px;padding:8px 14px;border-top:1px solid var(--border2);flex-wrap:wrap}
+.rl-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--fg2)}
+.rl-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+/* FICHA DE MESA */
+.ficha-fab{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,20px));right:max(16px,env(safe-area-inset-right,16px));z-index:300;background:var(--red);color:#fff;border:none;border-radius:100px;padding:10px 18px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 24px rgba(0,0,0,.5);transition:all .15s;white-space:nowrap}
+.ficha-fab:hover{background:#a93224;transform:translateY(-2px)}
+.ficha-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:400;display:none;align-items:flex-end;justify-content:center}
+.ficha-overlay.show{display:flex}
+.ficha-drawer{background:var(--bg2);border-top:1px solid var(--border);border-radius:16px 16px 0 0;padding:24px max(20px,env(safe-area-inset-right,20px)) max(28px,env(safe-area-inset-bottom,28px)) max(20px,env(safe-area-inset-left,20px));width:100%;max-width:620px;max-height:88vh;overflow-y:auto}
+.ficha-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.ficha-hdr-t{font-family:var(--fd);font-size:18px;font-weight:700}
+.ficha-close-btn{background:var(--bg4);border:1px solid var(--border);border-radius:50%;width:32px;height:32px;cursor:pointer;color:var(--fg2);font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ficha-sec{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border2)}
+.ficha-sec:last-child{border-bottom:none;margin-bottom:0}
+.ficha-lbl{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.ficha-hands-list{display:grid;gap:4px}
+.fh-row{display:flex;gap:8px;align-items:baseline;font-size:12px;line-height:1.4}
+.fh-rk{font-weight:700;color:var(--fg2);min-width:22px;font-size:11px}
+.fh-nm{font-weight:700;color:var(--fg);min-width:106px}
+.fh-ex{font-family:Georgia,serif;color:var(--fg2);font-size:11px}
+.ficha-cards-row{display:flex;flex-wrap:wrap;gap:5px}
+.fcard{background:var(--bg4);border:1px solid var(--border);border-radius:4px;padding:3px 8px;font-size:12px;font-family:Georgia,serif;color:var(--fg)}
+.fcard.p{border-color:rgba(201,168,76,.4);background:var(--gold3);color:var(--gold)}
+.f-rule{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--fg2);margin-bottom:7px;line-height:1.5}
+.f-rule::before{content:'→';color:var(--gold);flex-shrink:0}
+
+/* QUESTIONÁRIO FINAL */
+.fbk-wrap{margin-top:40px;background:var(--bg3);border:1px solid rgba(212,168,67,.25);border-radius:var(--r);overflow:hidden}
+.fbk-hdr{background:rgba(212,168,67,.07);border-bottom:1px solid rgba(212,168,67,.18);padding:18px 24px}
+.fbk-tag{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.fbk-hdr h3{font-family:var(--fd);font-size:19px;color:var(--fg);margin:0}
+.fbk-body{padding:24px}
+.fbk-q{margin-bottom:20px}
+.fbk-q label{display:block;font-size:13px;font-weight:600;color:var(--fg2);margin-bottom:8px}
+.fbk-q label strong{color:var(--gold)}
+.fbk-ta{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:12px 14px;font-size:14px;color:var(--fg);font-family:var(--fb);resize:vertical;min-height:72px;line-height:1.6;outline:none;transition:border-color .15s}
+.fbk-ta:focus{border-color:var(--gold)}
+.fbk-ta::placeholder{color:var(--fg3)}
+.fbk-btn{width:100%;background:var(--gold);color:#0a0a0e;border:none;border-radius:var(--r);padding:14px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.02em;transition:background .15s;margin-top:4px}
+.fbk-btn:hover{background:#b8943e}
+.fbk-note{font-size:12px;color:var(--fg2);text-align:center;margin-top:10px;line-height:1.6}
+.fbk-sent{padding:32px;text-align:center}
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-row">
+    <div class="nav-brand"><span class="r">♠</span> Poker do Zero</div>
+    <div class="prog-bar-wrap">
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      <span class="prog-pct" id="progPct">0%</span>
+    </div>
+    <div class="nav-menu">
+      <button class="nav-btn" onclick="gto('cover')">Capa</button>
+      <button class="nav-btn" onclick="gto('cap1')">1</button>
+      <button class="nav-btn" onclick="gto('cap2')">2</button>
+      <button class="nav-btn" onclick="gto('cap3')">3</button>
+      <button class="nav-btn" onclick="gto('cap4')" title="Pot Odds &amp; Outs — Exclusivo">4★</button>
+      <button class="nav-btn" onclick="gto('cap5')" title="Leitura de Flop — Exclusivo">5★</button>
+      <button class="nav-btn" onclick="gto('cap6')">6</button>
+      <button class="nav-btn" onclick="gto('cap7')">7</button>
+      <button class="nav-btn" onclick="gto('cap8')">8</button>
+      <button class="nav-btn" onclick="gto('cap9')">9</button>
+      <button class="nav-btn" onclick="gto('cap10')">10</button>
+      <button class="nav-btn" onclick="gto('cap11')">11</button>
+      <button class="nav-btn" onclick="gto('cap12')">12</button>
+      <button class="nav-btn" onclick="gto('cap14')" title="Tells e Leitura de Mesa">14</button>
+      <button class="nav-btn" onclick="gto('plan')">Plano</button>
+      <button class="nav-btn" onclick="gto('lab')" title="Laboratório de Exercícios">Lab</button>
+      <button class="nav-btn" onclick="gto('fim')">Fim</button>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- CAPA -->
+<section class="sec sec-pad cover" id="cover">
+  <div class="cover-suits" aria-hidden="true">♥ ♠ ♦ ♣</div>
+  <p class="cover-tag">Treinador Interativo · R$ 47</p>
+  <h1 class="cover-title">POKER<br><span>DO ZERO</span></h1>
+  <p class="cover-sub">Aprenda jogando — não apenas lendo</p>
+  <div class="feature-pills">
+    <span class="pill"><span>🧠</span>Quizzes por capítulo</span>
+    <span class="pill"><span>🃏</span>Treinador de mãos</span>
+    <span class="pill"><span>🎯</span>Simulador de decisão</span>
+    <span class="pill"><span>📋</span>Plano de 7 dias</span>
+    <span class="pill"><span>💰</span>Calculadora de bankroll</span>
+    <span class="pill"><span>✅</span>Progresso salvo</span>
+  </div>
+  <button class="cta-btn" onclick="gto('intro')">Começar Agora →</button>
+</section>
+
+<!-- INTRO -->
+<section class="sec sec-pad" id="intro">
+  <div class="ch">
+    <p class="ch-eye">Bem-vindo ao Treinador</p>
+    <h1 class="ch-title">Você leu a teoria.<br>Agora vem o teste.</h1>
+  </div>
+  <p>O guia gratuito te deu a fundação — regras, hierarquia de mãos, posição, os erros para evitar. Mas <strong>ler sobre poker não é o mesmo que jogar poker</strong>.</p>
+  <p>Este treinador existe para uma coisa: <strong>descobrir o que você realmente entendeu</strong>, e o que ficou apenas na superfície. É uma diferença que só aparece quando você está numa mesa de verdade e precisa decidir em segundos.</p>
+  <div class="box box-red">
+    <p class="box-label">O que você vai fazer aqui — diferente do guia gratuito</p>
+    <p>Quizzes que testam cada capítulo · Treinador de mãos (minigame) · Simulador de 7 cenários reais · <strong>Capítulo 4 exclusivo: Pot Odds &amp; Outs</strong> (a matemática que separa quem ganha de quem perde) · <strong>Capítulo 5 exclusivo: Leitura de Flop &amp; C-bet</strong> (o que fazer depois do pré-flop) · Calculadoras interativas · Plano de 7 dias acionável com progresso salvo</p>
+  </div>
+  <div class="box box-gold">
+    <p class="box-label">Como usar</p>
+    <p>Avance capítulo a capítulo. Cada um termina com um quiz — faça antes de continuar. Os capítulos 4 e 5 são <em>conteúdo novo</em>: não estão no guia gratuito. Eles são onde a maioria dos iniciantes para de errar dinheiro.</p>
+  </div>
+  <div class="orn">✦ ✦ ✦</div>
+  <p style="font-style:italic;font-family:var(--fd);font-size:19px;color:var(--fg2)">Quanto você sabe de verdade?</p>
+</section>
+
+<!-- CAP 1 -->
+<section class="sec sec-pad" id="cap1">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 1</p>
+    <div class="ch-num" aria-hidden="true">01</div>
+    <h1 class="ch-title">O Básico que Você Precisa Saber</h1>
+  </div>
+
+  <h2 class="nt">O Que é o Texas Hold'em?</h2>
+  <p>Texas Hold'em é o tipo de poker mais jogado no mundo — campeonatos da ESPN, Netflix, cassinos e plataformas online.</p>
+  <div class="box box-gold"><p class="box-label">Resumo em 1 frase</p><p>Cada jogador recebe 2 cartas (privadas) e usa 5 cartas comunitárias para montar a melhor mão de 5 cartas possível.</p></div>
+
+  <h3>Os Componentes do Jogo</h3>
+  <div class="cgrid">
+    <div class="cgrid-item"><div class="cgrid-label">Baralho</div><div class="cgrid-val">52 cartas padrão — sem coringas</div></div>
+    <div class="cgrid-item"><div class="cgrid-label">Fichas</div><div class="cgrid-val">Representam dinheiro. Cada cor tem um valor.</div></div>
+    <div class="cgrid-item"><div class="cgrid-label">Dealer (botão)</div><div class="cgrid-val">Marca quem distribui. Roda a cada rodada.</div></div>
+    <div class="cgrid-item"><div class="cgrid-label">Blinds</div><div class="cgrid-val">Apostas obrigatórias antes das cartas. Ex: R$1/R$2 → SB R$1, BB R$2</div></div>
+  </div>
+
+  <h2>Como Uma Mão Funciona</h2>
+  <div class="steps">
+    <div class="step"><span class="step-n">1</span><div class="step-b"><p class="step-t">Pré-Flop</p><p class="step-d">Cada jogador recebe 2 cartas viradas para baixo. Apostas começam à esquerda do BB.</p></div></div>
+    <div class="step"><span class="step-n">2</span><div class="step-b"><p class="step-t">Flop</p><p class="step-d">3 cartas comunitárias são reveladas no centro da mesa. Nova rodada de apostas.</p></div></div>
+    <div class="step"><span class="step-n">3</span><div class="step-b"><p class="step-t">Turn</p><p class="step-d">1 carta adicional revelada. Nova rodada de apostas.</p></div></div>
+    <div class="step"><span class="step-n">4</span><div class="step-b"><p class="step-t">River</p><p class="step-d">A 5ª e última carta. Última rodada de apostas.</p></div></div>
+    <div class="step"><span class="step-n">5</span><div class="step-b"><p class="step-t">Showdown</p><p class="step-d">Quem sobrou revela as cartas. Melhor mão ganha o pote.</p></div></div>
+  </div>
+
+  <h2>As 6 Ações</h2>
+  <div class="at">
+    <div class="at-h"><div class="at-hc">Ação</div><div class="at-hc">O Que Significa</div></div>
+    <div class="at-row"><div class="at-k">Check</div><div class="at-v">Passo a vez (só se ninguém apostou)</div></div>
+    <div class="at-row"><div class="at-k">Bet</div><div class="at-v">Primeira aposta da rodada</div></div>
+    <div class="at-row"><div class="at-k">Call</div><div class="at-v">Igualo a aposta de alguém</div></div>
+    <div class="at-row"><div class="at-k">Raise</div><div class="at-v">Subo a aposta</div></div>
+    <div class="at-row"><div class="at-k">Fold</div><div class="at-v">Desisto, jogo as cartas fora</div></div>
+    <div class="at-row"><div class="at-k">All-in</div><div class="at-v">Aposto todas as fichas</div></div>
+  </div>
+
+  <!-- QUIZ 1 -->
+  <div class="quiz" id="quiz1">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz — Capítulo 1</span>
+      <span class="quiz-score" id="q1-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q1-body"></div>
+  </div>
+</section>
+
+<!-- CAP 2 -->
+<section class="sec sec-pad" id="cap2">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 2</p>
+    <div class="ch-num" aria-hidden="true">02</div>
+    <h1 class="ch-title">A Hierarquia das Mãos</h1>
+  </div>
+  <div class="box box-gold"><p class="box-label">Regra de Ouro</p><p>Quanto mais difícil de acontecer, mais forte é a mão. Memorize do maior para o menor.</p></div>
+  <div class="hl">
+    <div class="hi"><span class="hi-rk">1</span><div class="hi-info"><div class="hi-nm">Royal Flush ♠</div><div class="hi-ex">A♠ K♠ Q♠ J♠ 10♠</div></div><span class="hi-rar">Raridade extrema</span></div>
+    <div class="hi"><span class="hi-rk">2</span><div class="hi-info"><div class="hi-nm">Straight Flush</div><div class="hi-ex">7♥ 8♥ 9♥ 10♥ J♥</div></div><span class="hi-rar">Muito raro</span></div>
+    <div class="hi"><span class="hi-rk">3</span><div class="hi-info"><div class="hi-nm">Quadra</div><div class="hi-ex">K♠ K♥ K♦ K♣ 2♠</div></div><span class="hi-rar">Raro</span></div>
+    <div class="hi"><span class="hi-rk">4</span><div class="hi-info"><div class="hi-nm">Full House</div><div class="hi-ex">A♠ A♥ A♦ K♣ K♥</div></div><span class="hi-rar">Pouco comum</span></div>
+    <div class="hi"><span class="hi-rk">5</span><div class="hi-info"><div class="hi-nm">Flush</div><div class="hi-ex">2♣ 7♣ J♣ Q♣ A♣</div></div><span class="hi-rar">Moderado</span></div>
+    <div class="hi"><span class="hi-rk">6</span><div class="hi-info"><div class="hi-nm">Straight</div><div class="hi-ex">5♠ 6♥ 7♦ 8♣ 9♠</div></div><span class="hi-rar">Moderado</span></div>
+    <div class="hi"><span class="hi-rk">7</span><div class="hi-info"><div class="hi-nm">Trinca</div><div class="hi-ex">J♠ J♥ J♦ 3♣ 7♠</div></div><span class="hi-rar">Comum</span></div>
+    <div class="hi"><span class="hi-rk">8</span><div class="hi-info"><div class="hi-nm">Dois Pares</div><div class="hi-ex">A♠ A♥ K♦ K♣ 2♠</div></div><span class="hi-rar">Muito comum</span></div>
+    <div class="hi"><span class="hi-rk">9</span><div class="hi-info"><div class="hi-nm">Um Par</div><div class="hi-ex">Q♠ Q♥ 7♦ 3♣ A♠</div></div><span class="hi-rar">Frequente</span></div>
+    <div class="hi"><span class="hi-rk">10</span><div class="hi-info"><div class="hi-nm">Carta Alta</div><div class="hi-ex">A♠ K♥ 9♦ 6♣ 2♠</div></div><span class="hi-rar">Muito frequente</span></div>
+  </div>
+
+  <!-- HAND TRAINER -->
+  <div class="trainer" id="trainer1">
+    <div class="trainer-h">
+      <span class="trainer-title">🃏 Treinador de Mãos</span>
+      <span class="trainer-score" id="tr-score">0 / 0 acertos</span>
+    </div>
+    <div class="trainer-body" id="tr-body"></div>
+  </div>
+
+  <!-- QUIZ 2 -->
+  <div class="quiz" id="quiz2" style="margin-top:16px">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz — Capítulo 2</span>
+      <span class="quiz-score" id="q2-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q2-body"></div>
+  </div>
+</section>
+
+<!-- CAP 3 -->
+<section class="sec sec-pad" id="cap3">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 3</p>
+    <div class="ch-num" aria-hidden="true">03</div>
+    <h1 class="ch-title">Estratégia Básica de Apostas</h1>
+  </div>
+  <p>Suas 2 cartas iniciais são o ponto de partida. <strong>Erro #1 do iniciante:</strong> jogar qualquer mão porque "quem sabe aparece algo bom no flop". Seja seletivo.</p>
+
+  <h2>Mãos Iniciais</h2>
+  <div class="tier"><div class="tier-t g">Premium — SEMPRE jogue</div><div class="hcards"><span class="hc p">AA</span><span class="hc p">KK</span><span class="hc p">QQ</span><span class="hc p">JJ</span><span class="hc p">AK suited</span><span class="hc p">AK</span><span class="hc p">AQ suited</span></div></div>
+  <div class="tier"><div class="tier-t r">Com cautela</div><div class="hcards"><span class="hc">TT</span><span class="hc">99</span><span class="hc">88</span><span class="hc">AJ</span><span class="hc">AT</span><span class="hc">KQ</span><span class="hc">78s</span></div></div>
+  <div class="tier"><div class="tier-t m">Evite no começo</div><div class="hcards"><span class="hc">22–44</span><span class="hc">Aleatórias</span></div></div>
+
+  <h2>Posição é TUDO</h2>
+  <p>Quem age por último tem mais informação — viu o que todos fizeram antes.</p>
+  <div class="pos-wrap">
+    <div class="pos best"><span class="pos-l">Botão</span><span class="pos-d">Age por último no flop/turn/river</span><span class="pos-b">Melhor</span></div>
+    <div class="pos good"><span class="pos-l">Cut-off</span><span class="pos-d">2-3 posições antes do botão</span><span class="pos-b">Boa</span></div>
+    <div class="pos worst"><span class="pos-l">Blinds</span><span class="pos-d">Small e Big Blind — age primeiro</span><span class="pos-b">Pior</span></div>
+  </div>
+  <div class="box box-red"><p class="box-label">Regra Prática</p><p>Jogue menos mãos em posição ruim, mais mãos em posição boa. Aposta padrão pré-flop: 2,5× a 3× o Big Blind.</p></div>
+
+  <h2>Tabela de Ranges por Posição</h2>
+  <p>Clique em uma posição para ver as mãos recomendadas. <strong style="color:var(--green)">Verde</strong> = sempre abrir · <strong style="color:var(--gold)">Amarelo</strong> = situacional · Escuro = fold. Veja como a seleção abre à medida que a posição melhora.</p>
+  <div class="range-wrap">
+    <div class="range-controls">
+      <span class="range-controls-label">Posição:</span>
+      <button class="range-btn on" onclick="showRange('UTG',this)">UTG</button>
+      <button class="range-btn" onclick="showRange('MP',this)">MP</button>
+      <button class="range-btn" onclick="showRange('CO',this)">CO</button>
+      <button class="range-btn" onclick="showRange('BTN',this)">BTN ★</button>
+      <button class="range-btn" onclick="showRange('SB',this)">SB</button>
+    </div>
+    <div class="range-grid" id="range-grid"></div>
+    <div class="range-legend">
+      <div class="rl-item"><div class="rl-dot" style="background:var(--green)"></div>Sempre abrir</div>
+      <div class="rl-item"><div class="rl-dot" style="background:rgba(201,168,76,.5)"></div>Situacional</div>
+      <div class="rl-item"><div class="rl-dot" style="background:var(--bg4);border:1px solid var(--border2)"></div>Fold</div>
+      <span style="font-size:11px;color:var(--fg3);margin-left:auto">s = suited · o = offsuit</span>
+    </div>
+  </div>
+
+  <!-- DECISION SIM -->
+  <div class="dsim" id="dsim1">
+    <div class="dsim-h">
+      <span class="dsim-title">🎯 Simulador de Decisão</span>
+      <span class="trainer-score" id="ds-score">Cenário 1 de 5</span>
+    </div>
+    <div class="dsim-body" id="ds-body"></div>
+  </div>
+
+  <!-- QUIZ 3 -->
+  <div class="quiz" id="quiz3" style="margin-top:16px">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz — Capítulo 3</span>
+      <span class="quiz-score" id="q3-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q3-body"></div>
+  </div>
+</section>
+
+<!-- CAP 4 — NOVO: Pot Odds & Outs -->
+<section class="sec sec-pad" id="cap4">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 4 — Exclusivo do Treinador</p>
+    <div class="ch-num" aria-hidden="true">04</div>
+    <h1 class="ch-title">Pot Odds &amp; Outs</h1>
+  </div>
+  <div class="box box-red">
+    <p class="box-label">Conteúdo exclusivo — não está no guia gratuito</p>
+    <p>Este capítulo ensina a matemática básica que separa quem joga "no feeling" de quem toma decisões lucrativas no longo prazo.</p>
+  </div>
+
+  <h2 class="nt">O que são Outs?</h2>
+  <p><strong>Out</strong> = uma carta do baralho que completa sua mão. Conhecer seus outs é o ponto de partida para calcular se vale a pena chamar uma aposta.</p>
+  <div class="cgrid">
+    <div class="cgrid-item"><div class="cgrid-label">Flush Draw</div><div class="cgrid-val">9 outs (13 do naipe − 4 já vistos)</div></div>
+    <div class="cgrid-item"><div class="cgrid-label">Open-ended Straight</div><div class="cgrid-val">8 outs (duas pontas abertas)</div></div>
+    <div class="cgrid-item"><div class="cgrid-label">Gutshot (ponta fechada)</div><div class="cgrid-val">4 outs (apenas uma ponta)</div></div>
+    <div class="cgrid-item"><div class="cgrid-label">Dois overcards</div><div class="cgrid-val">6 outs (3+3 cartas que fazem par)</div></div>
+  </div>
+
+  <h2>A Regra do 2 e do 4</h2>
+  <p>Um atalho mental poderoso para calcular equidade na mesa sem precisar de calculadora:</p>
+  <div class="steps">
+    <div class="step"><span class="step-n">×4</span><div class="step-b"><p class="step-t">No Flop (2 cartas a vir)</p><p class="step-d">Outs × 4 ≈ sua equidade em %</p></div></div>
+    <div class="step"><span class="step-n">×2</span><div class="step-b"><p class="step-t">No Turn (1 carta a vir)</p><p class="step-d">Outs × 2 ≈ sua equidade em %</p></div></div>
+  </div>
+  <div class="box box-gold"><p class="box-label">Exemplo prático</p><p>Flush draw (9 outs) no flop → 9 × 4 = <strong>~36% de equidade</strong>. No turn com mesmo draw → 9 × 2 = <strong>~18%</strong>. Simples assim.</p></div>
+
+  <h2>Pot Odds — Vale a Pena Chamar?</h2>
+  <p>Pot odds = quanto você paga para chamar versus o total do pote. Se sua equidade for <strong>maior</strong> que os pot odds, o call é lucrativo no longo prazo. Se for menor, fold.</p>
+  <div class="box box-plain">
+    <p class="box-label">Fórmula</p>
+    <p><strong>Pot Odds (%) = Valor do Call ÷ Pote Total (após call) × 100</strong></p>
+    <p style="margin-top:8px">Exemplo: Pote R$100, adversário apostou R$50 → você paga R$50 de R$200 total = <strong>25%</strong></p>
+    <p>Equidade &gt; 25%: <strong style="color:var(--green)">CALL</strong>. Equidade &lt; 25%: <strong style="color:var(--red)">FOLD</strong>.</p>
+  </div>
+
+  <div class="calc" id="outs-calc">
+    <p class="calc-title">🧮 Calculadora de Outs &amp; Pot Odds</p>
+    <div class="calc-row" style="flex-wrap:wrap;gap:12px">
+      <div class="calc-field">
+        <label class="calc-label" for="outsInput">Meus outs</label>
+        <input class="calc-input" id="outsInput" type="number" min="1" max="21" placeholder="Ex: 9" inputmode="numeric" style="max-width:100px">
+      </div>
+      <div class="calc-field">
+        <label class="calc-label" for="streetSel">Rodada</label>
+        <select class="calc-input" id="streetSel" style="cursor:pointer;max-width:130px">
+          <option value="4">Flop (×4)</option>
+          <option value="2">Turn (×2)</option>
+        </select>
+      </div>
+      <div class="calc-field">
+        <label class="calc-label" for="potInput">Pote antes da aposta (R$)</label>
+        <input class="calc-input" id="potInput" type="number" min="1" placeholder="Ex: 100" inputmode="numeric" style="max-width:120px">
+      </div>
+      <div class="calc-field">
+        <label class="calc-label" for="betInput">Aposta adversário (R$)</label>
+        <input class="calc-input" id="betInput" type="number" min="1" placeholder="Ex: 50" inputmode="numeric" style="max-width:120px">
+      </div>
+      <button class="calc-btn" onclick="calcOuts()">Calcular</button>
+    </div>
+    <div class="calc-result" id="outs-result">
+      <div class="calc-r-label">Resultado</div>
+      <div class="calc-r-val" id="outs-equity">— %</div>
+      <div class="calc-r-sub" id="outs-decision"></div>
+    </div>
+  </div>
+
+  <div class="quiz" id="quiz4">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz — Capítulo 4</span>
+      <span class="quiz-score" id="q4-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q4-body"></div>
+  </div>
+</section>
+
+<!-- CAP 5 — NOVO: Leitura de Flop & C-bet -->
+<section class="sec sec-pad" id="cap5">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 5 — Exclusivo do Treinador</p>
+    <div class="ch-num" aria-hidden="true">05</div>
+    <h1 class="ch-title">Leitura de Flop &amp; C-bet</h1>
+  </div>
+  <div class="box box-red">
+    <p class="box-label">Conteúdo exclusivo — não está no guia gratuito</p>
+    <p>O que fazer depois do pré-flop é onde a maioria dos iniciantes perde mais dinheiro. Este capítulo ensina a ler o board e decidir quando e quanto apostar.</p>
+  </div>
+
+  <h2 class="nt">Tipos de Flop (Textura do Board)</h2>
+  <p>O flop tem uma "textura" — entender essa textura define toda a sua estratégia pós-flop.</p>
+  <div class="ec"><div class="ec-h"><span class="ec-lbl" style="background:var(--bg3);color:var(--fg2);border:1px solid var(--border)">Seco</span><span class="ec-ttl">Dry Board — Ex: K♠ 7♦ 2♣</span></div><div class="ec-b"><p class="ec-p">Naipes diferentes, sem sequência possível, sem draws óbvios para oponentes.</p><p class="ec-s">Favorece quem fez raise pré-flop. C-bet pequeno (25–33% pote) é suficiente. Oponentes raramente têm draws para chamar.</p></div></div>
+  <div class="ec"><div class="ec-h"><span class="ec-lbl" style="background:rgba(74,144,217,.15);color:var(--blue);border:1px solid rgba(74,144,217,.3)">Úmido</span><span class="ec-ttl">Wet Board — Ex: J♥ T♦ 9♥</span></div><div class="ec-b"><p class="ec-p">Cartas sequenciais, naipes repetidos — oponentes têm muitos draws possíveis.</p><p class="ec-s">Use tamanho maior de bet (50–75% pote) para proteção. Ou cheque e controle o pote. C-bet pequeno em board úmido é ineficiente — oponentes sempre chamam.</p></div></div>
+  <div class="ec"><div class="ec-h"><span class="ec-lbl" style="background:var(--gold3);color:var(--gold);border:1px solid rgba(201,168,76,.3)">Flush</span><span class="ec-ttl">Monotone — Ex: K♦ 7♦ 3♦</span></div><div class="ec-b"><p class="ec-p">Três cartas do mesmo naipe — risco de flush draw dominante para oponentes.</p><p class="ec-s">Se você não tem o draw do naipe dominante: cuidado. Reduza apostas ou cheque. Oponentes com o draw nunca foldão.</p></div></div>
+
+  <h2>O que é C-bet (Continuation Bet)?</h2>
+  <p>Você fez raise pré-flop (você é o <strong>agressor</strong>). No flop, o oponente checa para você. A c-bet é sua aposta de continuação — você "continua a história" iniciada pré-flop.</p>
+  <div class="box box-gold"><p class="box-label">Quando c-bettar</p><p>Board seco + você está em posição + oponente mostrou passividade = c-bet quase sempre correto. Mesmo sem conectar no flop, seu range aberto representa mãos que conectam com cartas altas.</p></div>
+  <div class="box box-plain"><p class="box-label">Quando checar em vez de c-bettar</p><p>Board úmido onde oponente tem vantagem de range · Você está out of position (OOP) com mão fraca · Oponente é "calling station" (nunca desiste de draws) · Board conectou mais com o range dele do que com o seu</p></div>
+
+  <h2>Tamanho da C-bet por Textura</h2>
+  <div class="at">
+    <div class="at-h"><div class="at-hc">Tipo de Board</div><div class="at-hc">Tamanho recomendado</div><div class="at-hc">Por quê</div></div>
+    <div class="at-row"><div class="at-k">Seco (dry)</div><div class="at-v">25–33% do pote</div><div class="at-v" style="color:var(--fg2);font-size:13px">Oponentes têm pouco para chamar</div></div>
+    <div class="at-row"><div class="at-k">Úmido (wet)</div><div class="at-v">50–75% do pote</div><div class="at-v" style="color:var(--fg2);font-size:13px">Precisa de proteção contra draws</div></div>
+    <div class="at-row"><div class="at-k">Monotone (flush)</div><div class="at-v">33–50% (com cuidado)</div><div class="at-v" style="color:var(--fg2);font-size:13px">Oponentes com o draw sempre chamam</div></div>
+  </div>
+
+  <div class="quiz" id="quiz5">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz — Capítulo 5</span>
+      <span class="quiz-score" id="q5-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q5-body"></div>
+  </div>
+</section>
+
+<!-- CAP 6 -->
+<section class="sec sec-pad" id="cap6">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 6</p>
+    <div class="ch-num" aria-hidden="true">06</div>
+    <h1 class="ch-title">Os 5 Erros do Iniciante</h1>
+  </div>
+  <div class="ec"><div class="ec-h"><span class="ec-lbl">Erro 1</span><span class="ec-ttl">Jogar Muitas Mãos</span></div><div class="ec-b"><p class="ec-p">"Vou ver o flop com qualquer coisa" → perde fichas constantemente.</p><p class="ec-s">Jogue apenas 20-25% das mãos pré-flop. Seja seletivo.</p></div></div>
+  <div class="ec"><div class="ec-h"><span class="ec-lbl">Erro 2</span><span class="ec-ttl">Não Usar a Posição</span></div><div class="ec-b"><p class="ec-p">Apostar forte na pior posição com mãos medianas.</p><p class="ec-s">Em posição ruim, jogue apenas mãos premium.</p></div></div>
+  <div class="ec"><div class="ec-h"><span class="ec-lbl">Erro 3</span><span class="ec-ttl">Blefar Sem Critério</span></div><div class="ec-b"><p class="ec-p">Blefe sem contexto só perde dinheiro.</p><p class="ec-s">Blefe apenas quando o board conta uma história coerente.</p></div></div>
+  <div class="ec"><div class="ec-h"><span class="ec-lbl">Erro 4</span><span class="ec-ttl">Ignorar o Adversário</span></div><div class="ec-b"><p class="ec-p">Ficar focado só nas próprias cartas, sem observar os outros.</p><p class="ec-s">Observe os padrões de aposta. Quem aposta sempre quando tem? Quem fica quieto?</p></div></div>
+  <div class="ec"><div class="ec-h"><span class="ec-lbl">Erro 5</span><span class="ec-ttl">Tilt — Emoção Dominando</span></div><div class="ec-b"><p class="ec-p">Depois de perder uma mão grande, começa a jogar mal.</p><p class="ec-s">Regra dos 3 erros: 3 decisões ruins seguidas → levante da mesa. Volte calmo.</p></div></div>
+
+  <!-- QUIZ 6 -->
+  <div class="quiz" id="quiz6">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz — Capítulo 6</span>
+      <span class="quiz-score" id="q6-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q6-body"></div>
+  </div>
+</section>
+
+<!-- CAP 7 -->
+<section class="sec sec-pad" id="cap7">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 7</p>
+    <div class="ch-num" aria-hidden="true">07</div>
+    <h1 class="ch-title">Mentalidade do Jogador Vencedor</h1>
+  </div>
+  <h2 class="nt">Poker é Uma Maratona</h2>
+  <p>Mesmo o melhor jogador do mundo perde sessões. O que importa é o <strong>longo prazo</strong>.</p>
+  <div class="box box-red"><p class="box-label">Conceito de EV — Valor Esperado</p><p>Uma decisão pode ser correta mesmo perdendo aquela mão. Se você tinha 70% de chance de ganhar e perdeu, sua decisão ainda foi boa. Repita decisões com EV positivo → lucre no longo prazo.</p></div>
+
+  <h2>Bankroll Management</h2>
+  <p><strong>Nunca jogue com dinheiro que não pode perder.</strong></p>
+  <div class="steps">
+    <div class="step"><span class="step-n">•</span><div class="step-b"><p class="step-t">Jogos cash</p><p class="step-d">Mínimo 20× o buy-in da mesa</p></div></div>
+    <div class="step"><span class="step-n">•</span><div class="step-b"><p class="step-t">Torneios</p><p class="step-d">Nunca gaste mais de 2% do bankroll total</p></div></div>
+  </div>
+
+  <h3>Calculadora de Bankroll</h3>
+  <div class="calc">
+    <p class="calc-title">Qual é o buy-in máximo para o seu bankroll?</p>
+    <div class="calc-row">
+      <div class="calc-field">
+        <label class="calc-label" for="brInput">Meu bankroll total (R$)</label>
+        <input class="calc-input" id="brInput" type="number" placeholder="Ex: 500" min="0" inputmode="numeric">
+      </div>
+      <div class="calc-field" style="max-width:120px">
+        <label class="calc-label" for="brType">Tipo de jogo</label>
+        <select class="calc-input" id="brType" style="cursor:pointer">
+          <option value="20">Cash (÷20)</option>
+          <option value="50">Torneio (2%)</option>
+        </select>
+      </div>
+      <button class="calc-btn" onclick="calcBR()">Calcular</button>
+    </div>
+    <div class="calc-result" id="brResult">
+      <div class="calc-r-label">Buy-in máximo recomendado</div>
+      <div class="calc-r-val" id="brVal">R$ 0</div>
+      <div class="calc-r-sub" id="brSub"></div>
+    </div>
+  </div>
+
+  <h2>As 3 Perguntas Antes de Cada Decisão</h2>
+  <div class="steps">
+    <div class="step"><span class="step-n">1</span><div class="step-b"><p class="step-t">O que eu tenho?</p><p class="step-d">Avalie a força da sua mão atual</p></div></div>
+    <div class="step"><span class="step-n">2</span><div class="step-b"><p class="step-t">O que ele pode ter?</p><p class="step-d">Pense no range do adversário</p></div></div>
+    <div class="step"><span class="step-n">3</span><div class="step-b"><p class="step-t">A história faz sentido?</p><p class="step-d">Suas apostas anteriores são consistentes?</p></div></div>
+  </div>
+
+  <!-- QUIZ 7 -->
+  <div class="quiz" id="quiz7">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz — Capítulo 7</span>
+      <span class="quiz-score" id="q7-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q7-body"></div>
+  </div>
+</section>
+
+<!-- CAP 8 — Tipos de Oponentes -->
+<section class="sec sec-pad" id="cap8">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 8 — Exclusivo do Treinador</p>
+    <div class="ch-num" aria-hidden="true">08</div>
+    <h1 class="ch-title">Tipos de Oponentes</h1>
+  </div>
+  <div class="box box-red">
+    <p class="box-label">Conteúdo exclusivo</p>
+    <p>Adaptar ao oponente vale mais que qualquer estratégia genérica. Este capítulo ensina a identificar os 4 perfis e extrair o máximo de cada um.</p>
+  </div>
+
+  <h2 class="nt">Os 4 Perfis Principais</h2>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Perfil 1</span><span class="ec-ttl">🐟 Fish / Calling Station</span></div>
+    <div class="ec-b">
+      <p class="ec-p"><strong>Comportamento:</strong> Chama quase tudo, raramente dobra, não blefa com frequência. Você vai vê-lo entrar em quase toda mão e chamar apostas até o river com mãos fracas.</p>
+      <p class="ec-s">Como explorar: Value bet sempre com mãos fortes — ele paga. Nunca blefe contra ele.</p>
+      <p class="ec-s">Sinal de alerta: chama raise pré-flop com qualquer dois cartas e vira showdown constantemente.</p>
+    </div>
+  </div>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Perfil 2</span><span class="ec-ttl">🧱 Nit (Tight-Passive)</span></div>
+    <div class="ec-b">
+      <p class="ec-p"><strong>Comportamento:</strong> Joga poucas mãos, aposta só quando está fortíssimo, dobra muito para qualquer pressão. Vai ficar no modo "wait" por horas.</p>
+      <p class="ec-s">Como explorar: Roubar blinds e c-bettar quase todos os flops. Ele dobra sem mão.</p>
+      <p class="ec-s">Sinal de alerta: primeira vez que aposta forte depois de 40 mãos de folding? Range dele é AA/KK/QQ/AKs. Respeite.</p>
+    </div>
+  </div>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Perfil 3</span><span class="ec-ttl">🦁 LAG (Loose-Aggressive)</span></div>
+    <div class="ec-b">
+      <p class="ec-p"><strong>Comportamento:</strong> Aposta e relança muito, joga muitas mãos, cria pressão constante. Parece que ele sempre tem a melhor mão — mas não tem.</p>
+      <p class="ec-s">Como explorar: Trap com mãos fortes, deixe-o apostar. Não tente blefar de volta.</p>
+      <p class="ec-s">Sinal de alerta: 3-bets com frequência, aposta quase todos os flops. Se você checou, ele bet. Se você bet, ele raise.</p>
+    </div>
+  </div>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Perfil 4</span><span class="ec-ttl">🎯 TAG (Tight-Aggressive)</span></div>
+    <div class="ec-b">
+      <p class="ec-p"><strong>Comportamento:</strong> Joga poucas mãos, mas aposta forte quando joga. O perfil mais difícil — parece um nit até aparecer com tudo. É o padrão dos jogadores regulares.</p>
+      <p class="ec-s">Como explorar: Jogo de posição, pot control, blefe seletivo contra ele. Não pague múltiplas apostas sem mão sólida.</p>
+      <p class="ec-s">Sinal de alerta: abre 15-20% das mãos, faz c-bet quase sempre, valoriza muito bem.</p>
+    </div>
+  </div>
+
+  <div class="box box-gold">
+    <p class="box-label">Regra de Ouro</p>
+    <p>Contra <strong>fish</strong>: value bet sempre, blefe nunca. Contra <strong>nit</strong>: roube sempre, respeite quando ele aposta. Contra <strong>LAG</strong>: trap com mãos fortes. Contra <strong>TAG</strong>: jogue pós-flop com posição.</p>
+  </div>
+
+  <div class="quiz" id="quiz8">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz — Capítulo 8</span>
+      <span class="quiz-score" id="q8-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q8-body"></div>
+  </div>
+</section>
+
+<!-- CAP 9 — Arte do Blefe -->
+<section class="sec sec-pad" id="cap9">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 9 — Exclusivo do Treinador</p>
+    <div class="ch-num" aria-hidden="true">09</div>
+    <h1 class="ch-title">Arte do Blefe</h1>
+  </div>
+  <div class="box box-red">
+    <p class="box-label">Conteúdo exclusivo</p>
+    <p>Blefe não é sobre coragem — é sobre fold equity. A probabilidade real de o oponente desistir. Se ele nunca desiste, blefe tem EV negativo.</p>
+  </div>
+
+  <h2 class="nt">Semi-Blefe vs. Blefe Puro</h2>
+  <div class="steps">
+    <div class="step">
+      <span class="step-n">S</span>
+      <div class="step-b">
+        <p class="step-t">Semi-Blefe</p>
+        <p class="step-d">Você aposta com uma mão que ainda não completou, mas tem potencial. Ex: flush draw no flop. Dois jeitos de ganhar: oponente dobra OU você completa o draw. EV positivo na maioria das situações. O tipo de blefe mais seguro para iniciantes.</p>
+      </div>
+    </div>
+    <div class="step">
+      <span class="step-n">P</span>
+      <div class="step-b">
+        <p class="step-t">Blefe Puro</p>
+        <p class="step-d">Você aposta sem equidade real — só conta com a história que narrou e o medo do oponente. Exige leitura precisa. Funciona melhor no river. Arriscado sem a história certa.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>As 5 Condições para um Blefe Funcionar</h2>
+  <div class="steps">
+    <div class="step"><span class="step-n">1</span><div class="step-b"><p class="step-t">Fold Equity Real</p><p class="step-d">O oponente deve dobrar pelo menos 40-60% das vezes. Se ele é fish, esqueça.</p></div></div>
+    <div class="step"><span class="step-n">2</span><div class="step-b"><p class="step-t">Posição</p><p class="step-d">Blefe em posição (agindo por último) é muito mais eficiente. Você tem a última ação.</p></div></div>
+    <div class="step"><span class="step-n">3</span><div class="step-b"><p class="step-t">História Coerente</p><p class="step-d">Suas apostas anteriores devem representar uma mão forte plausível no contexto do board.</p></div></div>
+    <div class="step"><span class="step-n">4</span><div class="step-b"><p class="step-t">Board Favorável</p><p class="step-d">As cartas da mesa devem ajudar o range que você representa, não o range do oponente.</p></div></div>
+    <div class="step"><span class="step-n">5</span><div class="step-b"><p class="step-t">Oponente Certo</p><p class="step-d">Não blefe de fish/calling station. Nunca. Eles não pensam em ranges — eles simplesmente chamam.</p></div></div>
+  </div>
+
+  <div class="box box-gold">
+    <p class="box-label">Exemplo de Semi-Blefe Correto</p>
+    <p>Você tem J♥ T♥ no flop A♥ 7♥ 2♣. Oponente checou. Você aposta. <strong>Isso é semi-blefe excelente:</strong> flush draw (9 outs) + gutshot straight = ~36% de equidade. Mesmo que ele chame, você tem 36% de completar. Se ele dobra, você ganha o pote agora.</p>
+  </div>
+
+  <div class="box box-plain">
+    <p class="box-label">Exemplo de Blefe que NÃO Funciona</p>
+    <p>Blefar no flop sem mão, sem draw, sem histórico de apostas consistente, contra um calling station que acabou de entrar na mão com qualquer coisa. EV fortemente negativo. Resultado previsível: ele chama e você perde.</p>
+  </div>
+
+  <div class="quiz" id="quiz9">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz — Capítulo 9</span>
+      <span class="quiz-score" id="q9-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q9-body"></div>
+  </div>
+</section>
+
+<!-- CAP 10 — Psicologia e Tilt -->
+<section class="sec sec-pad" id="cap10">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 10 — Exclusivo do Treinador</p>
+    <div class="ch-num" aria-hidden="true">10</div>
+    <h1 class="ch-title">Psicologia &amp; Tilt</h1>
+  </div>
+  <div class="box box-red">
+    <p class="box-label">Conteúdo exclusivo</p>
+    <p>A maioria dos jogadores perde mais por tilt do que por falta de estratégia. Uma única sessão em tilt pode apagar semanas de lucro.</p>
+  </div>
+
+  <h2 class="nt">O Que é Tilt?</h2>
+  <p>Tilt é quando emoções negativas — raiva, frustração, ansiedade — corrompem suas decisões. Você começa a jogar pior do que sabe jogar, expandindo range sem razão, chamando com mãos fracas e apostando por impulso.</p>
+
+  <h2>Os 5 Tipos de Tilt</h2>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Tipo 1</span><span class="ec-ttl">💥 Bad Beat Tilt</span></div>
+    <div class="ec-b">
+      <p class="ec-p">Você estava 80% favorito, perdeu. Raiva. Quer recuperar imediatamente.</p>
+      <p class="ec-s">O erro: ampliar range por impulso para "recuperar"</p>
+      <p class="ec-s">A realidade: sua decisão foi correta. A variância fez seu trabalho normal.</p>
+    </div>
+  </div>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Tipo 2</span><span class="ec-ttl">❄️ Cooler Tilt</span></div>
+    <div class="ec-b">
+      <p class="ec-p">Dois pares vs. set, AA vs. KK — você perdeu sem erro algum. As duas mãos jogaram perfeitamente.</p>
+      <p class="ec-s">O erro: sentir que está "azarado" e começar a mudar estratégia</p>
+      <p class="ec-s">A realidade: coolers são inevitáveis. 100% do lucro vem do longo prazo.</p>
+    </div>
+  </div>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Tipo 3</span><span class="ec-ttl">📉 Running Bad Tilt</span></div>
+    <div class="ec-b">
+      <p class="ec-p">Sequência de resultados negativos ao longo de dias ou semanas. Começa a duvidar de tudo.</p>
+      <p class="ec-s">O erro: mudar estratégia boa por pressão de resultados ruins</p>
+      <p class="ec-s">A realidade: revisar decisões (não resultados) com calma fora da mesa.</p>
+    </div>
+  </div>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Tipo 4</span><span class="ec-ttl">😤 Injustice Tilt</span></div>
+    <div class="ec-b">
+      <p class="ec-p">Você sente que o jogo é injusto, que o oponente "não merecia ganhar", que a plataforma é fraudada.</p>
+      <p class="ec-s">O erro: deixar a narrativa emocional dominar a lógica matemática</p>
+      <p class="ec-s">A realidade: poker é aleatoriedade controlada por probabilidade. Não há injustiça — há variância.</p>
+    </div>
+  </div>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Tipo 5</span><span class="ec-ttl">🌍 Life Tilt</span></div>
+    <div class="ec-b">
+      <p class="ec-p">Problemas externos (trabalho, família, dinheiro) afetando o estado emocional na mesa.</p>
+      <p class="ec-s">O erro: sentar na mesa quando não está em condições de tomar boas decisões</p>
+      <p class="ec-s">A realidade: se a cabeça não está no jogo, não jogue. Sem vergonha nisso.</p>
+    </div>
+  </div>
+
+  <h2>Protocolo Anti-Tilt (3 Passos)</h2>
+  <div class="steps">
+    <div class="step"><span class="step-n">1</span><div class="step-b"><p class="step-t">Reconheça</p><p class="step-d">"Estou em tilt agora?" Faça essa pergunta após cada decisão que pareça impulsiva. O reconhecimento é o primeiro passo para sair.</p></div></div>
+    <div class="step"><span class="step-n">2</span><div class="step-b"><p class="step-t">Stop-Loss de Sessão</p><p class="step-d">Pré-defina antes de sentar: se perder 2 buy-ins, levante da mesa. Sem negociação. A decisão mais cara no poker frequentemente é quando continuar jogando entilted.</p></div></div>
+    <div class="step"><span class="step-n">3</span><div class="step-b"><p class="step-t">Reformule</p><p class="step-d">"Minha decisão foi correta. O resultado é variância. Próxima mão." Separe resultados de qualidade de decisão — são coisas completamente diferentes.</p></div></div>
+  </div>
+
+  <div class="box box-gold">
+    <p class="box-label">Mantra do Jogador Racional</p>
+    <p><em>"Uma decisão com EV positivo que resultou em perda ainda foi a decisão certa. Repito boas decisões — os resultados cuidam de si mesmos no longo prazo."</em></p>
+  </div>
+
+  <div class="quiz" id="quiz10">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz — Capítulo 10</span>
+      <span class="quiz-score" id="q10-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q10-body"></div>
+  </div>
+</section>
+
+<!-- CAP 11 — Introdução aos Torneios -->
+<section class="sec sec-pad" id="cap11">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 11 — Exclusivo do Treinador</p>
+    <div class="ch-num" aria-hidden="true">11</div>
+    <h1 class="ch-title">Introdução aos Torneios</h1>
+  </div>
+  <div class="box box-red">
+    <p class="box-label">Conteúdo exclusivo</p>
+    <p>Em torneios, fichas não têm valor fixo em dinheiro. Perder 50% das fichas não significa perder 50% do prêmio. Isso muda tudo na estratégia.</p>
+  </div>
+
+  <h2 class="nt">Cash Game vs. Torneio</h2>
+  <div class="at">
+    <div class="at-h"><div class="at-hc">Cash Game</div><div class="at-hc">Torneio (MTT)</div></div>
+    <div class="at-row"><div class="at-k">Fichas = R$ real</div><div class="at-v">Fichas não têm valor direto</div></div>
+    <div class="at-row"><div class="at-k">Entra e sai quando quiser</div><div class="at-v">Joga até eliminar ou ganhar</div></div>
+    <div class="at-row"><div class="at-k">Stack se recompra</div><div class="at-v">Stack não se recompra (geralmente)</div></div>
+    <div class="at-row"><div class="at-k">Variância menor</div><div class="at-v">Variância alta, prêmio alto</div></div>
+    <div class="at-row"><div class="at-k">Estratégia estável</div><div class="at-v">Estratégia muda com stack e fase</div></div>
+  </div>
+
+  <h2>As 3 Fases do Torneio</h2>
+  <div class="steps">
+    <div class="step">
+      <span class="step-n">1</span>
+      <div class="step-b">
+        <p class="step-t">Deep Stack (100bb+)</p>
+        <p class="step-d">Jogue parecido com cash game. Pode especular com suited connectors e pares pequenos. Construa stack devagar. Não arrisque sem motivo — você tem fichas de sobra.</p>
+      </div>
+    </div>
+    <div class="step">
+      <span class="step-n">2</span>
+      <div class="step-b">
+        <p class="step-t">Mid Stack (25–60bb)</p>
+        <p class="step-d">Simplifique o jogo. Foco em abrir e fazer 3-bets. Evite calls especulativos. Preserve stack. O bubble (última eliminação antes do prêmio) está chegando — ICM começa a importar.</p>
+      </div>
+    </div>
+    <div class="step">
+      <span class="step-n">3</span>
+      <div class="step-b">
+        <p class="step-t">Short Stack (menos de 15bb)</p>
+        <p class="step-d">Modo push/fold. Sem chamadas — ou você abre all-in ou dobra. Stack pequeno demais para jogar pós-flop. Escolha mãos que tenham bom confronto se chamado.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>Calculadora Push/Fold</h2>
+  <div class="calc" id="pf-calc">
+    <p class="calc-title">📊 Devo Push ou Fold?</p>
+    <div class="calc-row">
+      <div class="calc-field">
+        <label class="calc-label" for="pfStack">Meu stack (em Big Blinds)</label>
+        <input class="calc-input" id="pfStack" type="number" min="1" max="25" placeholder="Ex: 10" inputmode="numeric" style="max-width:120px">
+      </div>
+      <div class="calc-field">
+        <label class="calc-label" for="pfHand">Categoria da mão</label>
+        <select class="calc-input" id="pfHand" style="cursor:pointer">
+          <option value="premium">Premium (AA/KK/QQ/JJ/AKs/AKo)</option>
+          <option value="strong">Forte (TT/99/AQs/AQo/AJs/KQs)</option>
+          <option value="medium">Médio (88-66/ATs/A9s/KJs/QJs/JTs)</option>
+          <option value="weak">Fraco (55-22/A2s-A8s/conectores)</option>
+        </select>
+      </div>
+      <button class="calc-btn" onclick="calcPushFold()">Calcular</button>
+    </div>
+    <div class="calc-result" id="pfResult">
+      <div class="calc-r-label">Decisão</div>
+      <div class="calc-r-val" id="pfDecision">—</div>
+      <div class="calc-r-sub" id="pfReason"></div>
+    </div>
+  </div>
+
+  <div class="quiz" id="quiz11">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz — Capítulo 11</span>
+      <span class="quiz-score" id="q11-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q11-body"></div>
+  </div>
+</section>
+
+<!-- CAP 12 — Como Evoluir -->
+<section class="sec sec-pad" id="cap12">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 12 — Exclusivo do Treinador</p>
+    <div class="ch-num" aria-hidden="true">12</div>
+    <h1 class="ch-title">Como Evoluir no Poker</h1>
+  </div>
+  <div class="box box-gold">
+    <p class="box-label">Regra de Phil Galfond</p>
+    <p><em>"Você não aprende poker jogando. Você aprende estudando. O jogo é onde você aplica o que estudou."</em></p>
+  </div>
+
+  <h2 class="nt">As 4 Fases do Desenvolvimento</h2>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Fase 1</span><span class="ec-ttl">🌱 Fundamentos — Você está aqui</span></div>
+    <div class="ec-b">
+      <p class="ec-p">Regras sólidas, hierarquia automática, ranges básicas, não jogar muitas mãos. Foco em não cometer erros básicos.</p>
+      <p class="ec-s">Duração: 1–3 meses de jogo consistente</p>
+      <p class="ec-s">Meta: não perder no longo prazo em micro stakes (NL2/NL5)</p>
+    </div>
+  </div>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Fase 2</span><span class="ec-ttl">📈 Estratégia Intermediária</span></div>
+    <div class="ec-b">
+      <p class="ec-p">Pot odds avançado, leitura de ranges, exploração de oponentes, c-bet estratégico, board texture.</p>
+      <p class="ec-s">Duração: 3–12 meses</p>
+      <p class="ec-s">Meta: lucro consistente em NL25/NL50</p>
+    </div>
+  </div>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Fase 3</span><span class="ec-ttl">🧮 Solver &amp; GTO</span></div>
+    <div class="ec-b">
+      <p class="ec-p">GTO Wizard, PioSOLVER, análise de banco de dados, estudo de spots específicos com solvers.</p>
+      <p class="ec-s">Duração: 12–24 meses</p>
+      <p class="ec-s">Meta: win rate positivo em NL100+</p>
+    </div>
+  </div>
+
+  <div class="ec">
+    <div class="ec-h"><span class="ec-lbl">Fase 4</span><span class="ec-ttl">🏆 Exploitação Avançada</span></div>
+    <div class="ec-b">
+      <p class="ec-p">Reads individuais, exploração de tendências específicas por oponente, coaching, database mining profundo.</p>
+      <p class="ec-s">Duração: Anos de dedicação</p>
+      <p class="ec-s">Meta: stakes altos ou lifestyle player lucrativo</p>
+    </div>
+  </div>
+
+  <h2>Ferramentas para Começar (Gratuitas)</h2>
+  <div class="cgrid">
+    <div class="cgrid-item"><div class="cgrid-label">Jogo Gratuito</div><div class="cgrid-val">PokerStars Play Money / WSOP App</div></div>
+    <div class="cgrid-item"><div class="cgrid-label">Jogo Real (baixo)</div><div class="cgrid-val">PokerStars, 888Poker — NL2/NL5</div></div>
+    <div class="cgrid-item"><div class="cgrid-label">Estudo em Vídeo</div><div class="cgrid-val">YouTube: Run It Once, Jonathan Little</div></div>
+    <div class="cgrid-item"><div class="cgrid-label">Comunidade BR</div><div class="cgrid-val">Grupos Discord Poker BR, fóruns 2+2</div></div>
+    <div class="cgrid-item"><div class="cgrid-label">Calculadora</div><div class="cgrid-val">PokerCruncher (mobile) — grátis</div></div>
+    <div class="cgrid-item"><div class="cgrid-label">Solver (trial)</div><div class="cgrid-val">GTO+ (versão trial gratuita)</div></div>
+  </div>
+
+  <h2>Caderno de Sessões — Por Que é Essencial</h2>
+  <p>Registre após cada sessão. Sem isso, você repete os mesmos erros sem perceber.</p>
+  <div class="steps">
+    <div class="step"><span class="step-n">1</span><div class="step-b"><p class="step-t">Data e duração da sessão</p><p class="step-d">Quanto tempo você jogou e quando. Ajuda a identificar se você joga bem em horários específicos.</p></div></div>
+    <div class="step"><span class="step-n">2</span><div class="step-b"><p class="step-t">Buy-in e resultado</p><p class="step-d">Resultado financeiro bruto. Sem isso você não sabe se está ganhando ou perdendo de verdade.</p></div></div>
+    <div class="step"><span class="step-n">3</span><div class="step-b"><p class="step-t">Uma mão difícil</p><p class="step-d">O que você fez, o que o oponente fez, e o que você acha que deveria ter feito diferente.</p></div></div>
+    <div class="step"><span class="step-n">4</span><div class="step-b"><p class="step-t">Uma lição aprendida</p><p class="step-d">A observação mais valiosa da sessão. Depois de 30 registros, você terá padrões reais para trabalhar.</p></div></div>
+    <div class="step"><span class="step-n">5</span><div class="step-b"><p class="step-t">Nível de foco (1 a 5)</p><p class="step-d">Estava em tilt? Cansado? Distraído? O nível de foco explica muito sobre os resultados.</p></div></div>
+  </div>
+
+  <div class="quiz" id="quiz12">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz Final — Revisão Geral</span>
+      <span class="quiz-score" id="q12-score">Pergunta 1 de 3</span>
+    </div>
+    <div class="quiz-body" id="q12-body"></div>
+  </div>
+</section>
+
+<!-- PLANO 7 DIAS -->
+<section class="sec sec-pad" id="plan">
+  <div class="ch">
+    <p class="ch-eye">Capítulo 6 — Bônus</p>
+    <div class="ch-num" aria-hidden="true">★</div>
+    <h1 class="ch-title">Seu Plano de 7 Dias</h1>
+  </div>
+  <p>Da primeira regra à primeira vitória. Marque cada dia conforme completar.</p>
+  <div class="days" id="days-list"></div>
+</section>
+
+<!-- LABORATÓRIO DE EXERCÍCIOS -->
+<section class="sec sec-pad" id="lab">
+  <div class="ch">
+    <p class="ch-eye" style="color:var(--purple)">Capítulo 13</p>
+    <div class="ch-num" aria-hidden="true">🧪</div>
+    <h1 class="ch-title">Laboratório de Exercícios</h1>
+  </div>
+  <p>Exercícios práticos em 4 níveis. Leia a situação, pense na sua decisão — só depois clique em <em>Ver Resposta</em>. Resistir ao impulso de olhar na hora é parte do treinamento.</p>
+
+  <!-- NÍVEL 1 -->
+  <div class="lab-lvl-hdr"><span style="color:var(--green);border-color:var(--green)">Nível 1 — Fundamentos</span><div class="dot"></div></div>
+
+  <div class="exr">
+    <div class="exr-lvl">Hierarquia de Mãos</div>
+    <div class="exr-q">Qual das duas mãos é mais forte?<br>
+    Mão A: <span class="exr-cards"><span class="r">A♥</span> <span class="r">A♦</span> <span class="r">A♣</span> K♠ K♣</span><br>
+    Mão B: <span class="exr-cards">K♠ K♥ K♦ <span class="r">Q♥</span> <span class="r">Q♦</span></span></div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict ok">✓ Mão A vence — Full House de Ases com Reis</div>
+      <div class="why">Em Full House, a trinca define a força. Ases batem Reis independente do par. A♥A♦A♣ > K♠K♥K♦.</div>
+    </div>
+  </div>
+
+  <div class="exr">
+    <div class="exr-lvl">Hierarquia de Mãos</div>
+    <div class="exr-q">Você tem <span class="exr-cards"><span class="r">T♥</span> <span class="r">J♥</span></span> e o board é <span class="exr-cards"><span class="r">Q♥</span> <span class="r">K♥</span> <span class="r">A♥</span> 2♠ 7♣</span>. Que mão você tem?</div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict ok">✓ Royal Flush — a mão mais forte do poker</div>
+      <div class="why">T♥ J♥ Q♥ K♥ A♥ — cinco cartas do mesmo naipe em sequência de 10 a Ás. Impossível perder com essa mão. Aposte tudo.</div>
+    </div>
+  </div>
+
+  <div class="exr">
+    <div class="exr-lvl">Hierarquia de Mãos</div>
+    <div class="exr-q">Ordene do mais fraco ao mais forte:<br>Full House / Flush / Straight / Quadra / Straight Flush</div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict ok">✓ Straight → Flush → Full House → Quadra → Straight Flush</div>
+      <div class="why">Regra: quanto mais difícil de acontecer, mais forte. Straight flush é raríssimo (1 em ~72.000 mãos). Quadra ocorre em 1 de ~4.100 mãos.</div>
+    </div>
+  </div>
+
+  <!-- NÍVEL 2 -->
+  <div class="lab-lvl-hdr"><span style="color:var(--gold);border-color:var(--gold)">Nível 2 — Matemática</span><div class="dot"></div></div>
+
+  <div class="exr">
+    <div class="exr-lvl">Pot Odds</div>
+    <div class="exr-q">Pote: R$120. Adversário aposta R$40. Você tem flush draw (9 outs) no <strong>turn</strong>. Devo chamar?</div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict dep">⚡ Matematicamente FOLD, mas há um porém</div>
+      <div class="math">Pot Odds = R$40 ÷ (R$120 + R$40 + R$40) = 20%
+Equidade flush draw no turn = 9 × 2 = 18%
+18% &lt; 20% → pot odds não justificam o call</div>
+      <div class="why" style="margin-top:10px">Mas: se você espera extrair fichas adicionais do adversário quando completar o flush (implied odds), o call pode ser lucrativo. Adversário com stack de R$300+ e tendência de pagar rivers fortes? Pode chamar.</div>
+    </div>
+  </div>
+
+  <div class="exr">
+    <div class="exr-lvl">Regra do 2 e 4</div>
+    <div class="exr-q">Você tem um OESD (open-ended straight draw) com 8 outs no <strong>flop</strong>. Qual é sua equidade aproximada?</div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict ok">✓ ~32% de equidade</div>
+      <div class="math">Flop = 2 cartas a vir → Outs × 4
+8 × 4 = 32%</div>
+      <div class="why" style="margin-top:10px">Com 32% de equidade você é o azarão, mas não está desesperado. Se o pote justificar o call (pot odds &gt; 32%), vale continuar. Combo draw (flush + OESD)? 15 outs × 4 = 60% — você vira o favorito!</div>
+    </div>
+  </div>
+
+  <div class="exr">
+    <div class="exr-lvl">EV — Valor Esperado</div>
+    <div class="exr-q">Você tem 60% de chance de ganhar. Pote: R$200. Custo do call: R$80. Qual é o EV dessa decisão?</div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict ok">✓ EV = +R$88 → CALL</div>
+      <div class="math">EV = (Prob. ganhar × Ganho) − (Prob. perder × Perda)
+EV = (0.60 × R$200) − (0.40 × R$80)
+EV = R$120 − R$32 = +R$88</div>
+      <div class="why" style="margin-top:10px">EV positivo = decisão correta, independente do resultado desta mão. Se você perder, ainda foi a escolha certa. Repita decisões EV+ milhares de vezes e o lucro é inevitável.</div>
+    </div>
+  </div>
+
+  <!-- NÍVEL 3 -->
+  <div class="lab-lvl-hdr"><span style="color:var(--orange);border-color:var(--orange)">Nível 3 — Decisões de Jogo</span><div class="dot"></div></div>
+
+  <div class="exr">
+    <div class="exr-lvl">Pré-Flop — Seleção de Mãos</div>
+    <div class="exr-q">Você está no <strong>UTG</strong> numa mesa de 6 jogadores com <span class="exr-cards">7♠ 8♠</span> (suited connector). Ação?</div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict no">✗ Fold</div>
+      <div class="why">78s é uma mão especulativa — precisa de posição favorável para ser lucrativa. UTG é a pior posição: você age primeiro em todas as rodadas e tem 5 jogadores ainda para agir que podem 3-bet. Sem posição + mão especulativa = fold fácil. Reserve 78s para BTN e CO.</div>
+    </div>
+  </div>
+
+  <div class="exr">
+    <div class="exr-lvl">Pré-Flop — 3-Bet</div>
+    <div class="exr-q">Você está no <strong>BTN</strong> com <span class="exr-cards"><span class="r">A♥</span> K♠</span>. CO abre para 3bb. Ação ideal?</div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict ok">✓ 3-Bet para ~9–10bb</div>
+      <div class="why">AKo é Tier 1 — uma das 6 melhores mãos do poker. No BTN você tem posição sobre CO em todas as ruas do pós-flop. Apenas chamar (flat) dá ao SB e BB a oportunidade de entrar barato. O 3-bet isola o CO e te estabelece como agresor com a vantagem de posição.</div>
+    </div>
+  </div>
+
+  <div class="exr">
+    <div class="exr-lvl">Pós-Flop — C-Bet</div>
+    <div class="exr-q">Você abriu do CO com <span class="exr-cards">K♠ K♦</span>. BTN chamou. Flop: <span class="exr-cards"><span class="r">J♥</span> 9♦ 2♣</span>. BTN checa. Ação?</div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict ok">✓ C-Bet 55–65% do pote</div>
+      <div class="why">Você tem overpair (KK &gt; J do flop) + posição. O flop semi-úmido com J9 cria straight draws (QT, 87) — você precisa proteger a mão apostando. Uma aposta de 55-65% do pote é o sizing correto: grande o suficiente para tornar calls de draws matematicamente ruins, mas não tanto que arrisque demais com mão ainda vulnerável.</div>
+    </div>
+  </div>
+
+  <div class="exr">
+    <div class="exr-lvl">Psicologia — Tilt</div>
+    <div class="exr-q">Você perdeu duas mãos grandes seguidas com bad beats. Está frustrado. Qual é a decisão mais inteligente agora?</div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict ok">✓ Parar a sessão ou tirar um break de 10–15 minutos</div>
+      <div class="why">Tilt é o maior destruidor de bankroll do poker. Duas perdas seguidas não significa que você jogou errado — pode ter sido variância normal. Continuar jogando com estado emocional alterado vai fazer você ampliar o range, fazer calls ruins e tentar "recuperar". A decisão EV+ é levantar da mesa. Um bom jogador sabe quando parar.</div>
+    </div>
+  </div>
+
+  <!-- NÍVEL 4 -->
+  <div class="lab-lvl-hdr"><span style="color:var(--blue);border-color:var(--blue)">Nível 4 — Análise de Mão Completa</span><div class="dot"></div></div>
+
+  <div class="exr">
+    <div class="exr-lvl">Mão Completa — Pré-Flop ao River</div>
+    <div class="exr-q">
+      <strong>Situação:</strong> Mesa 6-max, 100bb. Você está no CO com <span class="exr-cards"><span class="r">Q♠</span> <span class="r">J♠</span></span>.<br><br>
+      <strong>Pré-Flop:</strong> UTG abre 3bb, MP faz fold. <em>Sua ação?</em>
+    </div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict ok">✓ 3-Bet para 9bb</div>
+      <div class="why">QJs suited no CO tem posição sobre UTG. É Tier 3 — especulativa, mas com potencial de flush e straight. O 3-bet isola UTG e te coloca como agresor. Apenas chamar é aceitável também, mas o 3-bet maximiza a vantagem de posição.</div>
+      <div class="math" style="margin-top:12px;font-family:var(--fb)">
+        <strong>Continuando:</strong> BTN/SB/BB foldam. UTG chama. Vão ao flop heads-up.<br><br>
+        <strong>Flop:</strong> <span class="exr-cards">T♦ 9♥ 8♠</span> — UTG checa. <em>Sua ação com straight completado?</em><br><br>
+        <strong>Resposta:</strong> Bet 60% do pote. Você tem straight (Q-J-T-9-8), mas o board é extremamente úmido — 7, J, Q, K criam draws que podem bater você. Apostar protege e extrai valor ao mesmo tempo. Checar aqui seria um erro.<br><br>
+        <strong>Turn:</strong> <span class="exr-cards">7♦</span> — UTG aposta 65% do pote. <em>Raise ou Call?</em><br><br>
+        <strong>Resposta:</strong> Raise para 2.5× a aposta dele. Você ainda tem straight, mas agora J completa straight maior (J-T-9-8-7) e tem flush draw de diamantes no board. O raise força fold em draws e extrai máximo de two pairs/sets que não perceberam o perigo.
+      </div>
+    </div>
+  </div>
+
+  <div class="exr">
+    <div class="exr-lvl">Leitura de Oponente</div>
+    <div class="exr-q">Um jogador <strong>tight-nit</strong> que ficou quieto por 1 hora subitamente faz um 3-bet enorme (15bb) pré-flop. Você está no BB com <span class="exr-cards">J♠ T♠</span>. O que fazer?</div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict no">✗ Fold — leitura clara</div>
+      <div class="why">Um nit que ficou 1 hora foldando e agora 3-bet grande está gritando "AA ou KK". JTs suited é uma mão especulativa boa, mas contra range de apenas {AA, KK} sua equidade é miserável (~25%). Foldar aqui é exploitação direta do perfil do oponente. Se fosse um LAG, a mesma mão poderia ser um call.</div>
+    </div>
+  </div>
+
+  <div class="exr">
+    <div class="exr-lvl">Bankroll Management</div>
+    <div class="exr-q">Você tem R$300 no bankroll. Encontrou uma mesa de cash game NL com buy-in de R$50. Deve sentar?</div>
+    <button class="exr-btn" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Fechar ▲':'Ver Resposta ▼'">Ver Resposta ▼</button>
+    <div class="exr-ans">
+      <div class="verdict no">✗ Não — bankroll subdimensionado</div>
+      <div class="math">Bankroll = R$300
+Buy-in = R$50
+Regra: mínimo 20 buy-ins para cash game
+20 × R$50 = R$1.000 necessário
+
+R$300 ÷ R$50 = apenas 6 buy-ins</div>
+      <div class="why" style="margin-top:10px">Com 6 buy-ins, uma sequência ruim normal de variância te deixa sem banca. A mesa certa para você é NL com buy-in de R$10–R$15 (R$300 ÷ 20 = R$15). É menos emocionante, mas é onde você aprende sem arriscar a banca toda.</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- CAPÍTULO 14: TELLS -->
+<section class="sec sec-pad" id="cap14">
+  <div class="ch" id="cap14">
+    <p class="ch-eye" style="color:var(--cyan)">Capítulo 14</p>
+    <div class="ch-num" aria-hidden="true">👁</div>
+    <h1 class="ch-title">Tells: Como Ler o Adversário</h1>
+  </div>
+  <p>Nos filmes, o herói sempre vê o nervosismo no rosto do vilão e faz o fold correto na última hora. Na vida real, poker é mais sutil — mas os tells existem, funcionam e são uma arma poderosa quando usados com disciplina.</p>
+  <div class="pq">
+    <p class="pq-t">Eu não jogo as cartas. Eu jogo as pessoas que estão do outro lado da mesa.</p>
+    <p class="pq-a">— Phil Hellmuth, 17× campeão mundial de poker (WSOP)</p>
+  </div>
+
+  <div class="ec" style="border-color:var(--cyan);background:var(--bg3)">
+    <div class="ec-lbl" style="color:var(--cyan)">Regra de Ouro</div>
+    <div class="ec-b">Tells são <strong>tendências, não certezas</strong>. Nenhum tell vale mais do que a soma das informações de toda a mão. Use-os para confirmar uma leitura — nunca como única razão de uma decisão.</div>
+  </div>
+
+  <h2 class="sec-h2">Os 3 Tipos de Tell</h2>
+  <div class="cgrid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="box" style="border-top:3px solid var(--red)">
+      <div style="font-size:22px;margin-bottom:8px">🧠</div>
+      <strong style="color:var(--red)">Físico</strong>
+      <p style="font-size:13px;color:var(--fg2);margin-top:6px">Reações corporais involuntárias — difíceis de controlar, fáceis de mal-interpretar</p>
+    </div>
+    <div class="box" style="border-top:3px solid var(--gold)">
+      <div style="font-size:22px;margin-bottom:8px">🎭</div>
+      <strong style="color:var(--gold)">Comportamental</strong>
+      <p style="font-size:13px;color:var(--fg2);margin-top:6px">Como o jogador age, fala e se movimenta — mais confiável que físico quando há padrão</p>
+    </div>
+    <div class="box" style="border-top:3px solid var(--cyan)">
+      <div style="font-size:22px;margin-bottom:8px">📊</div>
+      <strong style="color:var(--cyan)">De Apostas</strong>
+      <p style="font-size:13px;color:var(--fg2);margin-top:6px">O padrão de como, quando e quanto o jogador aposta — o tell mais confiável de todos</p>
+    </div>
+  </div>
+
+  <h2 class="sec-h2">Tells Físicos — Com Cautela</h2>
+  <p>Tells físicos são os mais famosos e os mais perigosos de confiar. Jogadores experientes os manipulam intencionalmente (reverse tells). Mas contra iniciantes, são válidos:</p>
+  <div class="at">
+    <div class="at-row">
+      <div class="at-k">Pulso pulsando no pescoço/mão</div>
+      <div class="at-v" style="color:var(--green)">→ Mão <strong>forte</strong>. Adrenalina real — impossível de fingir.</div>
+    </div>
+    <div class="at-row">
+      <div class="at-k">Mãos tremendo ao mover fichas</div>
+      <div class="at-v" style="color:var(--green)">→ Frequentemente <strong>forte</strong>. Não é medo — é adrenalina de quem está na jogada.</div>
+    </div>
+    <div class="at-row">
+      <div class="at-k">Suspiro fundo antes de apostar</div>
+      <div class="at-v" style="color:var(--green)">→ Frequentemente <strong>forte</strong> atuando fraco para induzir call. Clássico.</div>
+    </div>
+    <div class="at-row">
+      <div class="at-k">Respiração presa, corpo rígido</div>
+      <div class="at-v" style="color:var(--gold)">→ <strong>Tensão</strong>. Mão forte esperando call ou blefe nervoso — leia o contexto.</div>
+    </div>
+    <div class="at-row">
+      <div class="at-k">Pupilas dilatadas, rosto corado</div>
+      <div class="at-v" style="color:var(--green)">→ <strong>Excitação real</strong>. Involuntário. Em amadores, sempre sinal de mão forte.</div>
+    </div>
+  </div>
+  <div class="ec" style="margin-top:16px">
+    <div class="ec-lbl">Aviso sobre tells físicos</div>
+    <div class="ec-b">Jogadores treinados aprendem a dar reverse tells — suspira para parecer fraco com AA, age nervoso com blefe. Nunca tome decisão grande baseado só em tell físico. Use como confirmação.</div>
+  </div>
+
+  <h2 class="sec-h2">Tells Comportamentais — Mais Confiáveis</h2>
+  <p>O que o jogador <em>faz</em> na mesa é mais confiável que como seu corpo reage, porque requer padrão repetido para ser conclusivo:</p>
+  <div class="at">
+    <div class="at-row">
+      <div class="at-k">Aposta imediata quando é a vez</div>
+      <div class="at-v" style="color:var(--gold)">→ <strong>Polar</strong>: mão muito forte <em>ou</em> blefe pré-planejado. Raro ver mão média agir assim.</div>
+    </div>
+    <div class="at-row">
+      <div class="at-k">Olha para fichas após ver o flop</div>
+      <div class="at-v" style="color:var(--green)">→ Já <strong>calcula quanto apostar</strong> — mão forte ou draw forte. Involuntário na maioria.</div>
+    </div>
+    <div class="at-row">
+      <div class="at-k">Pega fichas antes da sua vez</div>
+      <div class="at-v" style="color:var(--green)">→ Quer apostar, está animado. <strong>Mão forte</strong>. Info valiosa para implied odds.</div>
+    </div>
+    <div class="at-row">
+      <div class="at-k">Protege cartas com objeto sobre elas</div>
+      <div class="at-v" style="color:var(--green)">→ Vai continuar na mão. <strong>Interessado</strong>. Quem vai foldar não protege.</div>
+    </div>
+    <div class="at-row">
+      <div class="at-k">Fala muito ao apostar</div>
+      <div class="at-v" style="color:var(--gold)">→ "Pode foldar" = frequentemente <strong>blefe</strong>. Fala confiante e natural = frequentemente forte.</div>
+    </div>
+    <div class="at-row">
+      <div class="at-k">Demora longa → aposta grande</div>
+      <div class="at-v" style="color:var(--green)">→ <strong>Forte</strong>. Demora teatral. Blefe real costuma ser rápido (medo de ser lido).</div>
+    </div>
+  </div>
+
+  <h2 class="sec-h2">Tells de Apostas — Os Mais Confiáveis</h2>
+  <p>Padrões de como um jogador aposta ao longo de uma sessão revelam muito mais do que qualquer reação física. São os tells que profissionais usam constantemente:</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-n" style="background:var(--cyan);color:var(--bg)">1</div>
+      <div class="step-d">
+        <strong>Tamanho da aposta e força da mão</strong><br>
+        Muitos amadores apostam <em>mais</em> quando têm mãos fortes (emoção) e <em>menos</em> quando estão blefando (medo). Se você perceber essa correlação em um oponente, exploite: fold quando apostar grande, chame quando apostar pequeno.
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n" style="background:var(--cyan);color:var(--bg)">2</div>
+      <div class="step-d">
+        <strong>Frequência de check-raise</strong><br>
+        Observe quantas vezes o jogador usa check-raise. Jogadores que nunca fazem check-raise têm uma fraqueza enorme — você pode c-bet com alta frequência. Quem faz muito check-raise deve ser c-betado com cautela.
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n" style="background:var(--cyan);color:var(--bg)">3</div>
+      <div class="step-d">
+        <strong>Quando o jogador 3-bet?</strong><br>
+        Se você viu alguém 3-bet 3 vezes em 2 horas, o 4º 3-bet deles é provável de ser mão premium. Se eles 3-bet a cada 20 mãos, são agressivos — podem estar blefando com frequência.
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n" style="background:var(--cyan);color:var(--bg)">4</div>
+      <div class="step-d">
+        <strong>River bet depois de checar o turn</strong><br>
+        Um check no turn seguido de grande aposta no river é frequentemente mão muito forte (slow play confirmado) ou blefe desesperado. Se o oponente <em>nunca</em> blefa rivers, fold fácil. Se blefa frequentemente, chame com mãos médias.
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n" style="background:var(--cyan);color:var(--bg)">5</div>
+      <div class="step-d">
+        <strong>Tempo de resposta consistente</strong><br>
+        Se um jogador sempre age rápido com mãos fortes e demora com draws/blefes (ou vice-versa), isso é exploitável. Note o padrão nas primeiras orbitas — use contra eles depois.
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec-h2">Tells Online — Timing é Tudo</h2>
+  <p>Sem ver o adversário, o único tell disponível online é o <strong>tempo de resposta</strong>. E funciona surpreendentemente bem:</p>
+  <div class="cgrid">
+    <div class="box">
+      <strong style="color:var(--green)">Call instantâneo pré-flop</strong>
+      <p style="font-size:13px;color:var(--fg2);margin-top:6px">Mão especulativa (pocket pairs pequenos, suited connectors) ou mão mediana. Raramente AA/KK — esses pensam mais ou 3-bet.</p>
+    </div>
+    <div class="box">
+      <strong style="color:var(--gold)">Bet instantâneo no flop após call pré-flop</strong>
+      <p style="font-size:13px;color:var(--fg2);margin-top:6px">Flop bom para ele (set, two pair, draw forte) ou blefe pré-programado. Raro ver mão média fazer isso.</p>
+    </div>
+    <div class="box">
+      <strong style="color:var(--red)">Demora longa + bet pequeno</strong>
+      <p style="font-size:13px;color:var(--fg2);margin-top:6px">Clássico sinal de draw que quer pagar pouco para ver próxima carta. Raise para tornar o call sem valor matemático.</p>
+    </div>
+    <div class="box">
+      <strong style="color:var(--cyan)">Uso constante do time-bank</strong>
+      <p style="font-size:13px;color:var(--fg2);margin-top:6px">Pode ser decisão difícil (mão marginal) ou multi-tabling. Não é sinal claro de força ou fraqueza — mas é sinal de desconforto.</p>
+    </div>
+  </div>
+
+  <h2 class="sec-h2">Como Dar Reverse Tells</h2>
+  <p>Assim que você aprender a ler, aprenda a enganar. <strong>Reverse tell</strong> é quando você deliberadamente age de forma contrária à sua mão:</p>
+  <div class="at">
+    <div class="at-row">
+      <div class="at-k">Você tem AA</div>
+      <div class="at-v">→ Suspire. Hesite. Olhe para as cartas com expressão de dúvida. Faça o adversário achar que você está em dilema.</div>
+    </div>
+    <div class="at-row">
+      <div class="at-k">Você está blefando</div>
+      <div class="at-v">→ Aja confiante. Faça as mesmas ações que faria com mão forte. Respire normalmente. Aposte com ritmo constante.</div>
+    </div>
+    <div class="at-row">
+      <div class="at-k">Regra máxima</div>
+      <div class="at-v" style="color:var(--gold)">→ <strong>Seja consistente.</strong> O maior erro é ser teatral demais. Os melhores blefadores agem igual com qualquer mão.</div>
+    </div>
+  </div>
+
+  <div class="ec" style="border-color:var(--cyan)">
+    <div class="ec-lbl" style="color:var(--cyan)">Como Usar Tells na Prática</div>
+    <div class="ec-b">
+      <strong>Protocolo para leitura de mesa:</strong><br>
+      1. Nas primeiras orbitas, apenas observe — não jogue muitas mãos<br>
+      2. Anote mentalmente (ou literalmente) 1 padrão por jogador<br>
+      3. Nas primeiras mãos que chegar ao showdown, compare tell percebido com cartas reveladas<br>
+      4. Quando confirmar o padrão em 2–3 mãos, use-o<br>
+      5. Nunca use tell único em decisão de alto valor — confirme com outras informações
+    </div>
+  </div>
+
+  <div class="quiz" id="quiz14">
+    <div class="quiz-score" id="q14-score"></div>
+    <div class="quiz-body" id="q14-body"></div>
+  </div>
+</section>
+
+<!-- CONCLUSÃO -->
+<section class="sec sec-pad" id="fim">
+  <div class="ch">
+    <p class="ch-eye">Conclusão</p>
+    <h1 class="ch-title">Agora é Hora de Jogar</h1>
+  </div>
+  <p>Você chegou até aqui. Isso já coloca você à frente de 90% das pessoas que "querem aprender poker um dia".</p>
+  <p>Agora é sobre repetição. Cada sessão vai ensinar mais do que qualquer livro — mas você precisa da base certa. E você tem essa base agora.</p>
+  <div class="pq">
+    <p class="pq-t">Em poker, você não joga contra as cartas. Você joga contra as pessoas.</p>
+    <p class="pq-a">— Doyle Brunson, 10× Campeão Mundial de Poker</p>
+  </div>
+  <div class="cta-box">
+    <h2>Seus próximos passos</h2>
+    <p class="cta-desc">Siga estes 3 passos e você terá um resultado mensurável em 30 dias.</p>
+    <ol class="cta-steps">
+      <li>Jogue o plano de 7 dias sem pular nenhum dia</li>
+      <li>Mantenha um caderno de sessões — data, buy-in, resultado, 1 lição</li>
+      <li>Depois de 30 dias consistentes, aprofunde em ranges, GTO básico e teoria de blefe</li>
+    </ol>
+    <div class="upsell">Pronto para o próximo nível? <strong>Leitura de Mesa e Oponentes — R$27</strong> · Tipos de oponentes, tells comportamentais, como explorar cada perfil</div>
+  </div>
+  <div class="bonus">
+    <div class="bonus-h"><span class="bonus-badge">Bônus</span><span class="bonus-ttl">Folha de Referência Rápida</span></div>
+    <ul class="bonus-items">
+      <li>Hierarquia completa das 10 mãos</li>
+      <li>Top 15 mãos para jogar no pré-flop</li>
+      <li>Checklist das 3 perguntas antes de cada decisão</li>
+    </ul>
+  </div>
+  <!-- QUESTIONÁRIO FINAL -->
+  <div class="fbk-wrap" id="fbkForm">
+    <div class="fbk-hdr">
+      <div class="fbk-tag">⭐ Para os primeiros alunos</div>
+      <h3>Como foi sua experiência?</h3>
+    </div>
+    <div class="fbk-body">
+      <p style="font-size:14px;color:var(--fg2);margin-bottom:20px;max-width:none">Você chegou até aqui — isso é raro. Se o Treinador fez diferença, compartilhe. Suas respostas ajudam outros iniciantes a decidir aprender poker do jeito certo.</p>
+      <div class="fbk-q">
+        <label><strong>1.</strong> Como era sua situação com poker <em>antes</em> do Treinador?</label>
+        <textarea class="fbk-ta" id="fb1" placeholder="Ex: Não sabia as regras direito, perdia sem entender o porquê…"></textarea>
+      </div>
+      <div class="fbk-q">
+        <label><strong>2.</strong> O que você aprendeu ou o que mudou na sua forma de jogar?</label>
+        <textarea class="fbk-ta" id="fb2" placeholder="Ex: Aprendi a calcular pot odds, parei de jogar mãos fracas em posição ruim…"></textarea>
+      </div>
+      <div class="fbk-q">
+        <label><strong>3.</strong> Você recomendaria o Poker do Zero? Por quê?</label>
+        <textarea class="fbk-ta" id="fb3" placeholder="Ex: Sim! É o melhor ponto de partida para quem quer aprender poker sério…"></textarea>
+      </div>
+      <button class="fbk-btn" onclick="sendFeedback()">Enviar meu feedback →</button>
+      <p class="fbk-note">Suas respostas abrirão no seu e-mail pré-preenchido. Só clicar em Enviar.</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-suits" aria-hidden="true">♠ ♥ ♦ ♣</div>
+    <p class="footer-t">Poker do Zero — Treinador Interativo</p>
+  </div>
+</section>
+
+</div><!-- /wrap -->
+
+<!-- FICHA DE MESA FLOATING -->
+<button class="ficha-fab" onclick="toggleFicha()" aria-label="Abrir Ficha de Mesa">📋 Ficha de Mesa</button>
+<div class="ficha-overlay" id="fichaOverlay" onclick="closeFichaOnBg(event)">
+  <div class="ficha-drawer" id="fichaDrawer">
+    <div class="ficha-hdr">
+      <span class="ficha-hdr-t">📋 Ficha de Mesa</span>
+      <button class="ficha-close-btn" onclick="toggleFicha()">✕</button>
+    </div>
+    <div class="ficha-sec">
+      <div class="ficha-lbl">Hierarquia das Mãos</div>
+      <div class="ficha-hands-list">
+        <div class="fh-row"><span class="fh-rk">#1</span><span class="fh-nm">Royal Flush</span><span class="fh-ex">A♠ K♠ Q♠ J♠ 10♠</span></div>
+        <div class="fh-row"><span class="fh-rk">#2</span><span class="fh-nm">Straight Flush</span><span class="fh-ex">7♥ 8♥ 9♥ 10♥ J♥</span></div>
+        <div class="fh-row"><span class="fh-rk">#3</span><span class="fh-nm">Quadra</span><span class="fh-ex">K♠ K♥ K♦ K♣ 2♠</span></div>
+        <div class="fh-row"><span class="fh-rk">#4</span><span class="fh-nm">Full House</span><span class="fh-ex">A♠ A♥ A♦ K♣ K♥</span></div>
+        <div class="fh-row"><span class="fh-rk">#5</span><span class="fh-nm">Flush</span><span class="fh-ex">2♣ 7♣ J♣ Q♣ A♣</span></div>
+        <div class="fh-row"><span class="fh-rk">#6</span><span class="fh-nm">Straight</span><span class="fh-ex">5♠ 6♥ 7♦ 8♣ 9♠</span></div>
+        <div class="fh-row"><span class="fh-rk">#7</span><span class="fh-nm">Trinca</span><span class="fh-ex">J♠ J♥ J♦ 3♣ 7♠</span></div>
+        <div class="fh-row"><span class="fh-rk">#8</span><span class="fh-nm">Dois Pares</span><span class="fh-ex">A♠ A♥ K♦ K♣ 2♠</span></div>
+        <div class="fh-row"><span class="fh-rk">#9</span><span class="fh-nm">Um Par</span><span class="fh-ex">Q♠ Q♥ 7♦ 3♣ A♠</span></div>
+        <div class="fh-row"><span class="fh-rk">#10</span><span class="fh-nm">Carta Alta</span><span class="fh-ex">A♠ K♥ 9♦ 6♣ 2♠</span></div>
+      </div>
+    </div>
+    <div class="ficha-sec">
+      <div class="ficha-lbl">Mãos Premium — Sempre Abrir</div>
+      <div class="ficha-cards-row">
+        <span class="fcard p">AA</span><span class="fcard p">KK</span><span class="fcard p">QQ</span><span class="fcard p">JJ</span>
+        <span class="fcard p">TT</span><span class="fcard p">99</span><span class="fcard p">AKs</span><span class="fcard p">AKo</span>
+        <span class="fcard">AQs</span><span class="fcard">AJs</span><span class="fcard">ATs</span><span class="fcard">KQs</span>
+      </div>
+    </div>
+    <div class="ficha-sec">
+      <div class="ficha-lbl">Regra do 2 e do 4 (Outs → Equidade)</div>
+      <div class="f-rule">No FLOP (2 cartas a vir): <strong style="color:var(--fg)">Outs × 4</strong> ≈ equidade %</div>
+      <div class="f-rule">No TURN (1 carta a vir): <strong style="color:var(--fg)">Outs × 2</strong> ≈ equidade %</div>
+      <div class="f-rule">Flush draw (9 outs) no flop: 9×4 = ~<strong style="color:var(--green)">36%</strong></div>
+      <div class="f-rule">OESD (8 outs) no flop: 8×4 = ~<strong style="color:var(--gold)">32%</strong></div>
+      <div class="f-rule">Gutshot (4 outs) no turn: 4×2 = ~<strong style="color:var(--red)">8%</strong></div>
+    </div>
+    <div class="ficha-sec">
+      <div class="ficha-lbl">Pot Odds — Vale Chamar?</div>
+      <div class="f-rule">Fórmula: <strong style="color:var(--fg)">Call ÷ (Pote + Call) × 100</strong></div>
+      <div class="f-rule">Equidade &gt; pot odds → <strong style="color:var(--green)">CALL lucrativo</strong></div>
+      <div class="f-rule">Equidade &lt; pot odds → <strong style="color:var(--red)">FOLD correto</strong></div>
+    </div>
+    <div class="ficha-sec">
+      <div class="ficha-lbl">C-bet por Textura do Board</div>
+      <div class="f-rule">Board SECO (K72 rainbow): <strong style="color:var(--fg)">25–33%</strong> do pote</div>
+      <div class="f-rule">Board ÚMIDO (JT9 two-tone): <strong style="color:var(--fg)">50–75%</strong> do pote</div>
+      <div class="f-rule">Board MONOTONE (KQ7 flush): <strong style="color:var(--fg)">33–50%</strong> com cuidado</div>
+    </div>
+    <div class="ficha-sec">
+      <div class="ficha-lbl">3 Perguntas Antes de Cada Decisão</div>
+      <div class="f-rule"><strong style="color:var(--fg)">1.</strong> O que EU tenho? (força da minha mão)</div>
+      <div class="f-rule"><strong style="color:var(--fg)">2.</strong> O que ELE pode ter? (range do adversário)</div>
+      <div class="f-rule"><strong style="color:var(--fg)">3.</strong> A HISTÓRIA faz sentido? (apostas consistentes?)</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const QUIZZES = {
+  q1: {
+    id: 'quiz1', scoreEl: 'q1-score', bodyEl: 'q1-body',
+    questions: [
+      { q: 'O que é o "Flop" no Texas Hold\'em?', opts: ['A primeira rodada de apostas antes de qualquer carta na mesa','As 3 primeiras cartas comunitárias reveladas','As 2 cartas privadas de cada jogador','A última carta revelada na mesa'], correct: 1, fb: 'O Flop são as 3 primeiras cartas comunitárias reveladas no centro da mesa.' },
+      { q: 'Qual ação um jogador pode fazer somente se ninguém apostou ainda naquela rodada?', opts: ['Call','Raise','Check','All-in'], correct: 2, fb: 'Check significa "passo a vez" — só é possível quando ninguém ainda apostou naquela rodada.' },
+      { q: 'Quantas cartas comunitárias são reveladas no total durante uma mão de Texas Hold\'em?', opts: ['3','4','5','6'], correct: 2, fb: 'São 5 cartas comunitárias no total: 3 no Flop + 1 no Turn + 1 no River.' }
+    ]
+  },
+  q2: {
+    id: 'quiz2', scoreEl: 'q2-score', bodyEl: 'q2-body',
+    questions: [
+      { q: 'Qual mão é mais forte: Full House ou Flush?', opts: ['Flush','Full House','São iguais','Depende do naipe'], correct: 1, fb: 'Full House (#4) é mais forte do que Flush (#5). Quanto mais difícil de acontecer, mais forte.' },
+      { q: 'Você tem Q♠ Q♥ 7♦ 3♣ A♠. Que mão é essa?', opts: ['Dois Pares','Trinca','Um Par','Carta Alta'], correct: 2, fb: 'É Um Par — apenas as duas Damas formam um par. O Ás e o 7 são kickers.' },
+      { q: 'Qual é a mão mais rara (e mais forte) do poker?', opts: ['Straight Flush','Quadra','Royal Flush','Full House'], correct: 2, fb: 'Royal Flush — A, K, Q, J, 10 do mesmo naipe — é a mão mais rara e poderosa do poker.' }
+    ]
+  },
+  q3: {
+    id: 'quiz3', scoreEl: 'q3-score', bodyEl: 'q3-body',
+    questions: [
+      { q: 'Qual posição dá a maior vantagem estratégica no poker?', opts: ['Small Blind','Big Blind','Botão (dealer)','Hijack'], correct: 2, fb: 'O Botão age por último no flop, turn e river — isso dá a maior vantagem de informação.' },
+      { q: 'Qual é a aposta padrão no pré-flop num jogo de R$1/R$2?', opts: ['R$2','R$3','R$5–R$6','R$10'], correct: 2, fb: '2,5× a 3× o Big Blind é o padrão. Com BB de R$2, isso significa R$5 a R$6.' },
+      { q: 'Por que "pot odds" importa na decisão de fazer o call?', opts: ['Determina se o blefe vai funcionar','Compara o custo do call com o potencial ganho','Define o tamanho do raise','Indica a probabilidade de o adversário ter AA'], correct: 1, fb: 'Pot odds compara quanto você paga para chamar versus o que tem no pote — ajuda a decidir se chamar é lucrativo no longo prazo.' }
+    ]
+  },
+  q4: {
+    id: 'quiz4', scoreEl: 'q4-score', bodyEl: 'q4-body',
+    questions: [
+      { q: 'Você tem flush draw (9 outs) no flop. Usando a Regra do 4, qual sua equidade aproximada?', opts: ['~9%','~18%','~36%','~54%'], correct: 2, fb: '9 outs × 4 (no flop — duas cartas a vir) = ~36% de equidade. No turn com mesmo draw: 9 × 2 = ~18%. Lembre: flop usa ×4, turn usa ×2.' },
+      { q: 'O pote tem R$80 e adversário apostou R$40. Seus pot odds são aproximadamente:', opts: ['20%','25%','33%','40%'], correct: 1, fb: 'R$40 de call ÷ (R$80 pote + R$40 bet + R$40 call) = R$40 ÷ R$160 = 25%. Se tiver mais de 25% de equidade, o call é lucrativo.' },
+      { q: 'Com gutshot (4 outs) no turn e pot odds de 15%, o call é:', opts: ['Lucrativo — equidade é maior que os odds','Errado — equidade é menor que os odds','Neutro — dá na mesma','Impossível de calcular sem ver o river'], correct: 1, fb: '4 outs × 2 (turn, 1 carta a vir) = ~8% de equidade. 8% < 15% de pot odds → você paga 15% por uma chance de 8% — prejuízo. Fold é o correto.' }
+    ]
+  },
+  q5: {
+    id: 'quiz5', scoreEl: 'q5-score', bodyEl: 'q5-body',
+    questions: [
+      { q: 'Flop: K♠ 7♦ 2♣. Você fez raise pré-flop (botão). Adversário checou. Que tipo de board e o que fazer?', opts: ['Úmido — cheque para controlar','Seco — c-bet pequeno (~30% pote)','Monotone — evite apostar','Úmido — c-bet grande (75% pote)'], correct: 1, fb: 'K♠ 7♦ 2♣ é seco (dry) — naipes diferentes, sem draws. Em posição, c-bet pequeno é eficiente. Seu range conecta bem com cartas altas como K.' },
+      { q: 'Qual desses flops é "úmido" (wet board)?', opts: ['A♠ 7♦ 2♣','K♥ K♦ 3♠','J♥ T♦ 9♥','Q♠ Q♦ 2♣'], correct: 2, fb: 'J♥ T♦ 9♥ é úmido — sequência possível, flush draw de copas, oponentes têm muitos draws. Use bet maior para proteção ou cheque.' },
+      { q: 'Você c-bettou no flop sem nada. No turn não melhorou e adversário chamou. O que fazer?', opts: ['Segundo barril — pressione até o fim','Cheque — sem equidade, conserve fichas','Aposte all-in para maximizar pressão','Aposte pequeno e torça'], correct: 1, fb: 'Sem equidade e adversário demonstrou força ao chamar, checar protege seu bankroll. Segundo barril sem mão ou draw é puro desperdício de fichas.' }
+    ]
+  },
+  q6: {
+    id: 'quiz6', scoreEl: 'q6-score', bodyEl: 'q6-body',
+    questions: [
+      { q: 'O que é "Tilt" no poker?', opts: ['Uma estratégia avançada de blefe','Estado emocional que leva a decisões ruins','Técnica de apostas no river','Nome de uma mão específica'], correct: 1, fb: 'Tilt é quando a emoção (geralmente raiva de uma perda) domina a lógica, levando a decisões ruins.' },
+      { q: 'Qual % de mãos um iniciante deve jogar pré-flop para evitar o erro #1?', opts: ['50–60%','30–40%','20–25%','10% ou menos'], correct: 2, fb: 'Jogar apenas 20–25% das mãos pré-flop é a regra para evitar desperdiçar fichas com mãos fracas.' },
+      { q: 'Quando é correto fazer um blefe?', opts: ['Sempre que tiver fichas suficientes','Quando estiver perdendo muito','Quando o board conta uma história coerente com o que você representa','Em toda mão no river'], correct: 2, fb: 'Blefe só funciona quando há coerência — seu board e histórico de apostas devem contar uma história convincente.' }
+    ]
+  },
+  q7: {
+    id: 'quiz7', scoreEl: 'q7-score', bodyEl: 'q7-body',
+    questions: [
+      { q: 'O que significa uma decisão com "EV positivo"?', opts: ['Você ganhou aquela mão específica','A decisão é lucrativa no longo prazo','Você não perdeu nenhuma ficha','O adversário fez um erro'], correct: 1, fb: 'EV positivo significa que, repetida muitas vezes, essa decisão gera lucro — mesmo que perca em casos específicos.' },
+      { q: 'Você tem R$500 de bankroll. Qual buy-in máximo para cash game?', opts: ['R$50','R$25','R$100','R$10'], correct: 1, fb: 'Regra: mínimo 20× o buy-in. R$500 ÷ 20 = R$25 de buy-in máximo.' },
+      { q: 'Das 3 perguntas antes de cada decisão, qual vem primeiro?', opts: ['O que a história diz?','O que o adversário pode ter?','O que eu tenho?','Quanto tem no pote?'], correct: 2, fb: 'Comece sempre pela sua mão — avalie a força do que você tem antes de pensar no adversário.' }
+    ]
+  },
+  q8: {
+    id: 'quiz8', scoreEl: 'q8-score', bodyEl: 'q8-body',
+    questions: [
+      { q: 'Você tem AA no flop K♠ 7♦ 2♣. Um fish (calling station) apostou no flop. O que você faz?', opts: ['Fold — pode ser uma armadilha','Call para ver o turn','Raise — ele vai pagar com mãos piores','Checar e esperar o river'], correct: 2, fb: 'Contra fish/calling station, sempre extraia o máximo valor. Eles pagam com par fraco, draws e até cartas altas. Raise para value é a jogada correta — eles raramente dobram.' },
+      { q: 'Um Nit fez raise pré-flop pela primeira vez em 40 mãos. Você tem KQ. O que fazer?', opts: ['Call — KQ é uma mão forte','3-bet agressivo para pressionar','Fold — range dele é AA/KK/QQ/AKs','All-in para maximizar'], correct: 2, fb: 'Nits só levantam com mãos premium. Depois de 40 mãos de folding, range dele é extraordinariamente forte (AA/KK/QQ/AKs). KQ perde para toda essa range. Fold correto.' },
+      { q: 'Um LAG está 3-betando você muito frequentemente. Você está no BTN com TT. Qual a melhor resposta?', opts: ['Sempre foldar para 3-bet','Call e jogar pós-flop — você tem posição','4-bet all-in imediatamente','Limp e deixar ele controlar o pote'], correct: 1, fb: 'Com TT em posição (BTN), você tem equidade forte e posição pós-flop. Call o 3-bet e jogue no flop. Se não vier over card, você pode extrair muito valor. 4-bet seria exagero com TT.' }
+    ]
+  },
+  q9: {
+    id: 'quiz9', scoreEl: 'q9-score', bodyEl: 'q9-body',
+    questions: [
+      { q: 'Você tem 9♥ 8♥ no flop A♥ 7♥ 2♣. Oponente checou. Você aposta. Isso é:', opts: ['Blefe puro — sem equidade real','Semi-blefe — flush draw + potencial de straight','Value bet — sua mão já é forte','Erro — deve checar atrás sempre'], correct: 1, fb: 'Com flush draw (9 outs) mais gutshot, você tem ~36% de equidade no flop. Apostar aqui é semi-blefe excelente — pode ganhar de duas formas: oponente dobra OU você completa o draw.' },
+      { q: 'No river, você apostou flop e turn representando straight. Sem mão. Blefe no river?', opts: ['Sim — a história é coerente com T8 ou AT','Não — sem equidade não blefar nunca','Sim — sempre blefar no river com pressão','Apenas se oponente mostrou fraqueza no turn'], correct: 0, fb: 'Sim! Sua história narrou uma mão conectada. No river, o blefe é coerente com o range representado (T8 ou AT). Se você apostou consistentemente, o oponente tem razão em dobrar mãos médias.' },
+      { q: 'Qual a PIOR situação para blefar?', opts: ['River heads-up contra um nit que checou twice','Flop seco depois de abrir pré-flop no BTN','Qualquer situação contra fish/calling station','Turn com flush draw no board e oponente passivo'], correct: 2, fb: 'Fish/calling station nunca dobra. Blefe contra eles tem EV negativo puro — você perde fichas toda vez. Contra fish: value bet com tudo, blefe nunca.' }
+    ]
+  },
+  q10: {
+    id: 'quiz10', scoreEl: 'q10-score', bodyEl: 'q10-body',
+    questions: [
+      { q: 'Você perdeu duas mãos grandes (AA vs. KK all-in favorito, AA vs. 72o que ganhou). Está irritado. O que fazer?', opts: ['Continuar jogando — precisa recuperar as perdas','Apostar mais agressivo para compensar','Parar a sessão — stop-loss ativado','Mudar de mesa para uma mais fraca'], correct: 2, fb: 'Stop-loss é a ferramenta mais valiosa do poker. Quando irritado/tilteado, suas decisões deterioram. Parar agora protege seu bankroll de perdas muito maiores. Volte amanhã com mente fresca.' },
+      { q: 'Você tinha 70% de chance de ganhar e perdeu. Sua decisão foi:', opts: ['Errada — deveria ter foldado dado o resultado','Correta — EV positivo é sempre certo no longo prazo','Sorte ruim, mas deveria ajustar estratégia','Depende do resultado das próximas 10 mãos'], correct: 1, fb: 'Uma decisão com EV positivo é sempre correta, independente do resultado. Poker é estatística: em 1000 situações idênticas, sua decisão lucrará. Essa mão específica é só uma amostra pequena.' },
+      { q: 'Qual é o sinal mais claro de que você está em tilt?', opts: ['Perder duas mãos seguidas em 15 minutos','Começar a chamar apostas grandes com draws ruins (pot odds desfavoráveis)','Foldar mãos premium pré-flop por cautela','Jogar menos mãos que o normal'], correct: 1, fb: 'Chamar com draws ruins — quando pot odds não justificam — é o sinal clássico de tilt. Sua mente quer "ver o que acontece" ou "recuperar" a qualquer custo. Decisões racionais de EV saem pela janela.' }
+    ]
+  },
+  q11: {
+    id: 'quiz11', scoreEl: 'q11-score', bodyEl: 'q11-body',
+    questions: [
+      { q: 'Você tem 12bb no torneio, UTG. Sua mão é A♦ J♥. Qual a ação correta?', opts: ['Open normal (3bb)','All-in (push)','Limp para ver flop barato','Fold — mão fraca para short stack'], correct: 1, fb: 'Com menos de 15bb, você está em modo push/fold. AJo é uma mão excelente para push de UTG com 12bb. Open normal (3bb) seria errado — comprometeria 25% do stack sem poder continuar confortavelmente.' },
+      { q: 'No bubble do torneio (última eliminação antes do prêmio), você tem stack grande. Um short stack faz all-in. O que considerar além das cartas?', opts: ['Apenas pot odds matemáticos','Pressão de ICM — perder fichas dói mais do que ganhar no bubble','Sempre chamar para eliminar um oponente','Sempre foldar para garantir o prêmio'], correct: 1, fb: 'ICM (Independent Chip Model) diz que fichas não têm valor linear em torneios. No bubble, perder fichas dói muito mais do que ganhar. Stack grande deve dobrar mais do normal para proteger o prêmio.' },
+      { q: 'Fase deep stack de torneio (200bb). Você tem 7♣ 6♣ no BTN. CO abre 3bb. Estratégia correta?', opts: ['Fold — mão fraca não vale','Call — suited connector tem valor especulativo com stack profundo','3-bet all-in blefe','Apenas call se estiver no BB com desconto'], correct: 1, fb: 'Com stack profundo (200bb), suited connectors têm enorme valor implícito. Se você completa flush ou straight, pode ganhar o stack inteiro do oponente. Com stack curto (20bb), essa mão vira fold.' }
+    ]
+  },
+  q14: {
+    id: 'quiz14', scoreEl: 'q14-score', bodyEl: 'q14-body',
+    questions: [
+      { q: 'Um jogador amador aposta GRANDE no river com expressão confiante. O que isso provavelmente indica?', opts: ['Blefe — apostas grandes são sempre blefe','Mão forte — amadores apostam mais quando têm boas cartas','Mão média — tentando extrair um pouco de valor','Nada — tamanho de aposta não diz nada'], correct: 1, fb: 'Amadores apostam mais quando têm mãos fortes (emoção os leva a querer mais fichas no pote) e apostas pequenas/médias quando estão blefando (medo os faz minimizar o risco). É o padrão mais exploitável em mesas de baixo nível.' },
+      { q: 'Qual dos tells de apostas é considerado o mais confiável?', opts: ['Suspirar antes de apostar','Tremer as mãos ao mover fichas','Padrão de tamanho de aposta ao longo de múltiplas mãos','Olhar para o board após receber as cartas'], correct: 2, fb: 'Tells físicos são fáceis de fingir e manipular. Padrões de aposta repetidos ao longo de uma sessão são muito mais confiáveis porque exigem consistência no comportamento — difícil de forjar. Um jogador que sempre aposta grande com valor e pequeno com draw vai manter esse padrão inconscientemente.' },
+      { q: 'O que é um "reverse tell"?', opts: ['Quando você lê o adversário errado','Agir de forma contrária à sua mão para enganar','Apostar no sentido contrário do mercado','Trocar de posição na mesa para confundir'], correct: 1, fb: 'Reverse tell é uma atuação deliberada: com AA você suspira e hesita para parecer fraco; com blefe você age confiante. É usado por jogadores avançados para confundir quem tenta lê-los. A defesa? Aposte e aja da mesma forma independente da mão — consistência é a maior proteção.' }
+    ]
+  },
+  q12: {
+    id: 'quiz12', scoreEl: 'q12-score', bodyEl: 'q12-body',
+    questions: [
+      { q: 'Qual das afirmações sobre posição está CORRETA?', opts: ['SB é ótima posição porque age antes de todos pré-flop','BTN é a melhor porque age por último em TODAS as rodadas pós-flop','UTG tem vantagem porque aposta primeiro no pré-flop','Posição não importa tanto quanto as cartas da mão'], correct: 1, fb: 'BTN (Botão/Dealer) é a melhor posição. Você age por último em flop, turn e river — vendo o que todos fazem antes de decidir. Isso vale mais do que muitas combinações de mãos.' },
+      { q: 'Pote: R$100. Oponente aposta R$50. Você tem flush draw (9 outs) no turn. Vale chamar?', opts: ['Sim — 9 outs é muito draw forte','Não — sem mão completa não chama','Não vale: equidade ~18% < pot odds ~25%. Mas implied odds podem mudar','Sempre chama flush draw independente dos odds'], correct: 2, fb: 'Pot odds: R$50 ÷ R$200 total = 25%. Equidade no turn: 9×2 = ~18%. Como 18% < 25%, matematicamente é fold puro. Porém implied odds — se completar você ganha mais fichas — podem justificar o call.' },
+      { q: 'Qual o tamanho correto de bankroll para cash game NL10 (buy-in máximo R$10)?', opts: ['R$10 — um buy-in é suficiente para testar','R$50 — 5 buy-ins é cauteloso','R$200 a R$300 — 20-30 buy-ins mínimo','R$1000 — quanto mais melhor sempre'], correct: 2, fb: 'Regra de bankroll para cash game: 20-30 buy-ins mínimo. Para NL10 (R$10 buy-in): R$200–R$300. Menos que isso e a variância normal do poker vai acabar com seu bankroll mesmo jogando bem.' }
+    ]
+  }
+};
+
+const HAND_DUELS = [
+  { a: { name: 'Trinca', cards: 'J♠ J♥ J♦ 3♣ 7♠', rank: 7 }, b: { name: 'Dois Pares', cards: 'A♠ A♥ K♦ K♣ 2♠', rank: 8 }, winner: 'a', exp: 'Trinca (#7) bate Dois Pares (#8) — três cartas iguais é mais difícil de conseguir.' },
+  { a: { name: 'Straight', cards: '5♠ 6♥ 7♦ 8♣ 9♠', rank: 6 }, b: { name: 'Flush', cards: '2♣ 7♣ J♣ Q♣ A♣', rank: 5 }, winner: 'b', exp: 'Flush (#5) bate Straight (#6) — cinco do mesmo naipe é mais raro do que sequência.' },
+  { a: { name: 'Full House', cards: 'A♠ A♥ A♦ K♣ K♥', rank: 4 }, b: { name: 'Quadra', cards: 'K♠ K♥ K♦ K♣ 2♠', rank: 3 }, winner: 'b', exp: 'Quadra (#3) bate Full House (#4) — quatro iguais é mais raro e mais forte.' },
+  { a: { name: 'Um Par', cards: 'Q♠ Q♥ 7♦ 3♣ A♠', rank: 9 }, b: { name: 'Trinca', cards: '8♠ 8♥ 8♦ K♣ 2♠', rank: 7 }, winner: 'b', exp: 'Trinca (#7) bate Um Par (#9) — três iguais é muito mais forte do que apenas dois.' },
+  { a: { name: 'Straight Flush', cards: '7♥ 8♥ 9♥ 10♥ J♥', rank: 2 }, b: { name: 'Royal Flush', cards: 'A♠ K♠ Q♠ J♠ 10♠', rank: 1 }, winner: 'b', exp: 'Royal Flush (#1) é a mão mais forte do poker — imbatível! Straight Flush com cartas menores é #2.' },
+  { a: { name: 'Dois Pares', cards: 'A♠ A♥ J♦ J♣ 2♠', rank: 8 }, b: { name: 'Flush', cards: '3♦ 6♦ 9♦ Q♦ K♦', rank: 5 }, winner: 'b', exp: 'Flush (#5) bate Dois Pares (#8). Lembre: Flush > Straight > Trinca > Dois Pares.' },
+  { a: { name: 'Carta Alta', cards: 'A♠ K♥ 9♦ 6♣ 2♠', rank: 10 }, b: { name: 'Um Par', cards: '5♠ 5♥ J♦ 8♣ 3♠', rank: 9 }, winner: 'b', exp: 'Qualquer par (#9) bate Carta Alta (#10) — até um par de 2s bate o "Ás alto".' },
+  { a: { name: 'Full House', cards: 'Q♠ Q♥ Q♦ 9♣ 9♥', rank: 4 }, b: { name: 'Straight', cards: 'T♠ J♥ Q♦ K♣ A♠', rank: 6 }, winner: 'a', exp: 'Full House (#4) bate Straight (#6). Full House está acima de Flush, Straight e tudo abaixo.' }
+];
+
+const SCENARIOS = [
+  { situation: 'Pré-flop — Botão (posição ótima)', hand: 'A♠ K♥', board: '—', action: 'Adversário no CO fez raise 3BB', stack: 'Você: 100BB', opts: ['Fold','Call','Raise 3x','All-in'], optimal: 2, ok: [1], exp: 'AK offsuit é uma mão premium. Em posição (botão), você deve re-raise (3-bet) para ~9BB. Call também é aceitável. Fold seria um grande erro.' },
+  { situation: 'Flop — Big Blind (pior posição)', hand: '7♣ 2♦', board: 'A♠ K♦ Q♥', action: 'Você é o primeiro a agir', stack: 'Pote: 6BB', opts: ['Check','Bet 3BB','Bet 6BB (pot)','All-in'], optimal: 0, ok: [], exp: '72 offsuit não conectou em nada. Com A, K, Q na mesa qualquer adversário pode ter algo. Check é a única jogada sensata — não invente.' },
+  { situation: 'Turn — Posição boa (cut-off)', hand: 'J♥ T♥', board: '9♥ 8♥ 2♣ 3♦', action: 'Adversário checkou para você', stack: 'Pote: 20BB', opts: ['Check','Bet 7BB','Bet 15BB','Fold'], optimal: 1, ok: [2], exp: 'Você tem straight + flush draw (open-ended). Apostar 7BB cria pressão enquanto protege sua mão. Bet 15BB também é defensável. Check perde valor.' },
+  { situation: 'River — Posição ruim (SB)', hand: 'K♠ K♦', board: 'K♥ 8♣ 2♦ 7♠ 5♦', action: 'Adversário apostou 25BB no pote de 30BB', stack: 'Você: 60BB restantes', opts: ['Fold','Call','Raise All-in','Check'], optimal: 2, ok: [1], exp: 'Você fez Trinca de Reis! É uma mão muito forte. Raise all-in extrai o máximo de valor. Call também é bom. Fold seria um erro gravíssimo.' },
+  { situation: 'Pré-flop — Early position', hand: '9♦ 4♣', board: '—', action: 'Sem ação antes de você', stack: 'Jogo R$1/R$2', opts: ['Fold','Call 2BB','Raise 5BB','All-in'], optimal: 0, ok: [], exp: '94 offsuit é uma mão fraca em early position. Folde! Em posição ruim, só jogue premium. Mesmo fazendo raise, você estará de posição contra a maioria dos adversários.' },
+  { situation: 'Flop — Cut-off (posição boa)', hand: 'J♦ T♦', board: 'A♦ 7♦ 2♣', action: 'Adversário apostou R$30 no pote de R$70', stack: 'Pot odds: 23% | Flush draw = 9 outs', opts: ['Fold — sem mão formada ainda','Call — flush draw tem ~36% de equidade','Raise all-in','Cheque (não possível — adversário apostou)'], optimal: 1, ok: [], exp: 'Flush draw: 9 outs × 4 = ~36% de equidade. Pot odds: R$30 ÷ R$130 total = 23%. Equidade (36%) > pot odds (23%) → call é lucrativo! Regra de ouro: equidade > odds = call. Sempre calcule antes de foldar um draw.' },
+  { situation: 'Flop — Botão (melhor posição)', hand: 'A♠ K♦', board: 'A♥ 7♦ 2♣', action: 'Você fez raise pré-flop. Adversário do BB checou', stack: 'Pote: 8BB | Board seco', opts: ['Check — controle de pote','C-bet 2.5BB (~30% do pote)','C-bet 6BB (75% do pote)','All-in — extraia o máximo'], optimal: 1, ok: [2], exp: 'TPTK (top pair top kicker) em board seco. C-bet pequeno (30%) em board seco extrai valor sem assustar oponentes com mãos médias. No board seco você não precisa de bet grande. All-in exagera e faz o oponente foldar tudo — você perde valor.' }
+];
+
+const DAYS = [
+  { n:1, ttl:'Revisão de Base', tasks:['Complete os Capítulos 1 e 2 do Treinador (regras + hierarquia)','Complete o Quiz 1, o Treinador de Mãos e o Quiz 2'], meta:'Meta: 100% nos quizzes 1 e 2 — sem dúvidas sobre ações e hierarquia' },
+  { n:2, ttl:'Decisões Pré-flop', tasks:['Complete o Capítulo 3 (Estratégia de Apostas) + Quiz 3','Jogue 20 mãos em play money usando APENAS mãos premium'], meta:'Meta: fold em qualquer coisa fora do Top 15 — sem exceções' },
+  { n:3, ttl:'Matemática Básica', tasks:['Estude o Capítulo 4 (Pot Odds & Outs) — conteúdo novo','Use a Calculadora de Outs em 5 situações diferentes','Complete o Quiz 4'], meta:'Meta: calcular outs e pot odds mentalmente em 3 situações de jogo' },
+  { n:4, ttl:'Leitura de Flop', tasks:['Estude o Capítulo 5 (Leitura de Flop & C-bet) — conteúdo novo','Jogue 30 mãos observando a textura do flop antes de agir','Complete o Quiz 5'], meta:'Meta: identificar board seco/úmido antes de decidir em cada mão' },
+  { n:5, ttl:'Simulador de Decisão', tasks:['Complete o Simulador de Decisão (todos os 7 cenários)','Revise os cenários em que errou — leia a explicação completa'], meta:'Meta: 5 de 7 decisões corretas no Simulador' },
+  { n:6, ttl:'Sessão Completa', tasks:['Jogue 1 hora com play money aplicando tudo','Foco: seleção de mãos + posição + pot odds + c-bet quando agressor'], meta:'Meta: terminar com mais fichas e anotar 1 lição aprendida' },
+  { n:7, ttl:'Primeira Mesa Real', tasks:['Escolha mesa com buy-in baixo — R$2 a R$5','Aplique pot odds em pelo menos 1 decisão real de call/fold'], meta:'Meta: terminar a sessão sem tilt — resultado não importa hoje' }
+];
+
+// ===== STATE =====
+const STATE = (() => {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem('pdz_v2') || '{}'); } catch(e){}
+  return {
+    data: d,
+    save() { try { localStorage.setItem('pdz_v2', JSON.stringify(this.data)); } catch(e){} },
+    get(k) { return this.data[k]; },
+    set(k, v) { this.data[k] = v; this.save(); }
+  };
+})();
+
+// ===== PROGRESS =====
+function updateProgress() {
+  const checks = ['q1_done','q2_done','tr_done','q3_done','q4_done','q5_done','ds_done','q6_done','q7_done','days_any'];
+  const done = checks.filter(k => STATE.get(k)).length;
+  const pct = Math.round((done / checks.length) * 100);
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progPct').textContent = pct + '%';
+}
+
+// ===== QUIZ ENGINE =====
+function initQuiz(cfg) {
+  const quiz = QUIZZES[cfg];
+  const scoreEl = document.getElementById(quiz.scoreEl);
+  const bodyEl = document.getElementById(quiz.bodyEl);
+
+  // Check if already done
+  if (STATE.get(quiz.id + '_done')) {
+    const sc = STATE.get(quiz.id + '_score') || quiz.questions.length;
+    bodyEl.innerHTML = `<div style="padding:24px;text-align:center">
+      <div class="quiz-done-badge" style="margin:0 auto 12px;display:inline-flex">✓ Completo</div>
+      <div style="font-size:14px;color:var(--fg2)">Você acertou ${sc}/${quiz.questions.length}</div>
+    </div>`;
+    scoreEl.textContent = `${sc}/${quiz.questions.length} acertos`;
+    return;
+  }
+
+  let cur = 0, correct = 0, answered = false;
+
+  function render() {
+    if (cur >= quiz.questions.length) {
+      const pct = Math.round((correct / quiz.questions.length) * 100);
+      const pass = pct >= 60;
+      STATE.set(quiz.id + '_done', true);
+      STATE.set(quiz.id + '_score', correct);
+      updateProgress();
+      bodyEl.innerHTML = `<div class="quiz-result show">
+        <div class="qr-score ${pass ? 'pass':'fail'}">${pct}%</div>
+        <p class="qr-msg">${pass ? '🎉 Parabéns! Você dominou o capítulo!' : '📚 Revise o capítulo e tente novamente.'}<br><span style="font-size:12px;color:var(--fg2)">${correct} de ${quiz.questions.length} corretas</span></p>
+        ${!pass ? `<button class="qr-btn" onclick="resetQuiz('${cfg}')">Tentar Novamente</button>` : ''}
+      </div>`;
+      return;
+    }
+    answered = false;
+    const q = quiz.questions[cur];
+    scoreEl.textContent = `Pergunta ${cur+1} de ${quiz.questions.length}`;
+    bodyEl.innerHTML = `<div class="q-num">Pergunta ${cur+1} / ${quiz.questions.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-opts">${q.opts.map((o,i) => `<button class="q-opt" data-i="${i}" onclick="answerQ('${cfg}',${i})">${o}</button>`).join('')}</div>
+      <div class="q-feedback" id="${quiz.id}_fb"></div>
+      <div class="quiz-nav">
+        <span style="font-size:12px;color:var(--fg2)">${correct} corretas até aqui</span>
+        <button class="quiz-nav-btn primary" id="${quiz.id}_next" onclick="nextQ('${cfg}')" disabled>Próxima →</button>
+      </div>`;
+  }
+
+  function answer(chosen) {
+    if (answered) return;
+    answered = true;
+    const q = quiz.questions[cur];
+    const isCorrect = chosen === q.correct;
+    if (isCorrect) correct++;
+    const opts = bodyEl.querySelectorAll('.q-opt');
+    opts.forEach((o,i) => {
+      o.disabled = true;
+      if (i === q.correct) o.classList.add('correct');
+      else if (i === chosen && !isCorrect) o.classList.add('wrong');
+    });
+    const fb = document.getElementById(quiz.id + '_fb');
+    fb.className = `q-feedback show ${isCorrect ? 'ok' : 'no'}`;
+    fb.textContent = (isCorrect ? '✓ Correto! ' : '✗ Errado. ') + q.fb;
+    document.getElementById(quiz.id + '_next').disabled = false;
+  }
+
+  function next() {
+    if (!answered) return;
+    cur++;
+    render();
+  }
+
+  // Store on window for event handlers
+  window['_quiz_' + cfg] = { answer, next };
+  window.answerQ = (c, i) => window['_quiz_' + c].answer(i);
+  window.nextQ = (c) => window['_quiz_' + c].next();
+
+  render();
+}
+
+function resetQuiz(cfg) {
+  const quiz = QUIZZES[cfg];
+  STATE.set(quiz.id + '_done', false);
+  STATE.set(quiz.id + '_score', 0);
+  initQuiz(cfg);
+  updateProgress();
+}
+
+// ===== HAND TRAINER =====
+function initTrainer() {
+  const bodyEl = document.getElementById('tr-body');
+  const scoreEl = document.getElementById('tr-score');
+
+  if (STATE.get('tr_done')) {
+    const sc = STATE.get('tr_score') || 0;
+    bodyEl.innerHTML = `<div style="padding:24px;text-align:center">
+      <div style="font-family:var(--fd);font-size:40px;font-weight:700;color:var(--gold);margin-bottom:8px">${sc}/${HAND_DUELS.length}</div>
+      <div style="font-size:14px;color:var(--fg2)">Acertos no Treinador de Mãos</div>
+    </div>`;
+    scoreEl.textContent = `${sc}/${HAND_DUELS.length} acertos`;
+    return;
+  }
+
+  let cur = 0, correct = 0;
+  const order = [...HAND_DUELS].sort(() => Math.random() - .5).slice(0, 6);
+
+  function render() {
+    if (cur >= order.length) {
+      STATE.set('tr_done', true);
+      STATE.set('tr_score', correct);
+      updateProgress();
+      bodyEl.innerHTML = `<div class="trainer-done show">
+        <div style="font-family:var(--fd);font-size:52px;font-weight:700;color:var(--gold);margin-bottom:8px">${correct}/${order.length}</div>
+        <p style="color:var(--fg2);margin-bottom:16px">acertos — ${Math.round(correct/order.length*100)}% de aproveitamento</p>
+        <button class="qr-btn" onclick="resetTrainer()">Jogar novamente</button>
+      </div>`;
+      return;
+    }
+    const d = order[cur];
+    scoreEl.textContent = `${correct} / ${cur} acertos`;
+    bodyEl.innerHTML = `<p class="trainer-q">Qual mão é mais forte?</p>
+      <div class="hand-duel">
+        <div class="hd-card" id="hd-a" onclick="pickHand('a')">
+          <div class="hd-name">${d.a.name}</div>
+          <div class="hd-cards">${d.a.cards}</div>
+        </div>
+        <div class="hd-vs">VS</div>
+        <div class="hd-card" id="hd-b" onclick="pickHand('b')">
+          <div class="hd-name">${d.b.name}</div>
+          <div class="hd-cards">${d.b.cards}</div>
+        </div>
+      </div>
+      <div class="trainer-fb" id="tr-fb"></div>
+      <button class="trainer-next" id="tr-next" onclick="nextHand()">Próxima mão →</button>`;
+  }
+
+  window.pickHand = (choice) => {
+    const d = order[cur];
+    const isCorrect = choice === d.winner;
+    if (isCorrect) correct++;
+    ['a','b'].forEach(s => {
+      const el = document.getElementById('hd-' + s);
+      if (el) {
+        el.onclick = null;
+        if (s === d.winner) el.classList.add('correct');
+        else el.classList.add(choice === s ? 'wrong' : 'picked');
+      }
+    });
+    const fb = document.getElementById('tr-fb');
+    fb.className = `trainer-fb show ${isCorrect ? 'ok':'no'}`;
+    fb.textContent = (isCorrect ? '✓ Correto! ' : '✗ Errado. ') + d.exp;
+    const nx = document.getElementById('tr-next');
+    if (nx) nx.classList.add('show');
+    scoreEl.textContent = `${correct} / ${cur+1} acertos`;
+  };
+
+  window.nextHand = () => { cur++; render(); };
+  window.resetTrainer = () => { STATE.set('tr_done', false); cur=0; correct=0; initTrainer(); updateProgress(); };
+
+  render();
+}
+
+// ===== DECISION SIM =====
+function initDecisionSim() {
+  const bodyEl = document.getElementById('ds-body');
+  const scoreEl = document.getElementById('ds-score');
+
+  if (STATE.get('ds_done')) {
+    const sc = STATE.get('ds_score') || 0;
+    bodyEl.innerHTML = `<div style="padding:24px;text-align:center">
+      <div style="font-family:var(--fd);font-size:40px;font-weight:700;color:var(--red);margin-bottom:8px">${sc}/${SCENARIOS.length}</div>
+      <div style="font-size:14px;color:var(--fg2)">Decisões ótimas no Simulador</div>
+    </div>`;
+    return;
+  }
+
+  let cur = 0, optimal = 0;
+
+  function render() {
+    if (cur >= SCENARIOS.length) {
+      STATE.set('ds_done', true);
+      STATE.set('ds_score', optimal);
+      updateProgress();
+      bodyEl.innerHTML = `<div class="dsim-done show">
+        <div style="font-family:var(--fd);font-size:48px;font-weight:700;color:var(--red);margin-bottom:8px">${optimal}/${SCENARIOS.length}</div>
+        <p style="color:var(--fg2);margin-bottom:16px">decisões ótimas</p>
+        <button class="qr-btn" onclick="resetSim()">Jogar novamente</button>
+      </div>`;
+      return;
+    }
+    const s = SCENARIOS[cur];
+    scoreEl.textContent = `Cenário ${cur+1} de ${SCENARIOS.length}`;
+    bodyEl.innerHTML = `<div class="scenario">
+      <div class="scenario-row">
+        <div class="sc-field"><div class="sc-label">Situação</div><div class="sc-val">${s.situation}</div></div>
+        <div class="sc-field"><div class="sc-label">Sua mão</div><div class="sc-val">${s.hand}</div></div>
+        <div class="sc-field"><div class="sc-label">Board</div><div class="sc-val">${s.board}</div></div>
+        <div class="sc-field"><div class="sc-label">Stack</div><div class="sc-val">${s.stack}</div></div>
+      </div>
+      <p class="scenario-desc"><strong>Situação:</strong> ${s.action}</p>
+    </div>
+    <p style="font-size:14px;font-weight:600;color:var(--fg);margin-bottom:12px">O que você faz?</p>
+    <div class="dsim-actions">${s.opts.map((o,i) => `<button class="da-btn" data-i="${i}" onclick="pickAction(${i})">${o}</button>`).join('')}</div>
+    <div class="dsim-fb" id="ds-fb"></div>
+    <button class="dsim-next" id="ds-next" onclick="nextScenario()">Próximo cenário →</button>`;
+  }
+
+  window.pickAction = (choice) => {
+    const s = SCENARIOS[cur];
+    const isOptimal = choice === s.optimal;
+    const isOk = s.ok.includes(choice);
+    if (isOptimal) optimal++;
+    document.querySelectorAll('.da-btn').forEach((b, i) => {
+      b.disabled = true;
+      if (i === s.optimal) b.classList.add('optimal');
+      else if (s.ok.includes(i)) b.classList.add('ok-choice');
+      else if (i === choice && !isOptimal && !isOk) b.classList.add('poor');
+    });
+    const fb = document.getElementById('ds-fb');
+    fb.className = `dsim-fb show ${isOptimal ? 'opt' : isOk ? 'sub' : 'bad'}`;
+    fb.innerHTML = `<strong>${isOptimal ? '🎯 Decisão ótima!' : isOk ? '👍 Aceitável, mas não ideal.' : '❌ Decisão fraca.'}</strong><br>${s.exp}`;
+    const nx = document.getElementById('ds-next');
+    if (nx) nx.classList.add('show');
+  };
+
+  window.nextScenario = () => { cur++; render(); };
+  window.resetSim = () => { STATE.set('ds_done', false); cur=0; optimal=0; initDecisionSim(); updateProgress(); };
+
+  render();
+}
+
+// ===== 7-DAY PLAN =====
+function initDays() {
+  const listEl = document.getElementById('days-list');
+  const saved = STATE.get('days') || {};
+
+  listEl.innerHTML = DAYS.map((d, i) => {
+    const dk = `day_${d.n}`;
+    const done = saved[dk];
+    return `<div class="day ${done ? 'done' : ''}" id="day-${d.n}">
+      <div class="day-h" onclick="toggleDay(${d.n})">
+        <span class="day-n">${d.n}</span>
+        <div class="day-info">
+          <div class="day-lbl">Dia ${d.n}</div>
+          <div class="day-ttl">${d.ttl}</div>
+        </div>
+        <button class="day-ck ${done ? 'done' : ''}" onclick="event.stopPropagation();markDay(${d.n})" aria-label="Marcar dia ${d.n} como completo">${done ? '✓' : ''}</button>
+      </div>
+      <div class="day-b" id="day-b-${d.n}" style="display:${i===0?'block':'none'}">
+        <ul class="day-tasks">${d.tasks.map(t => `<li class="day-task">${t}</li>`).join('')}</ul>
+        <div class="day-meta">${d.meta}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.toggleDay = (n) => {
+  const b = document.getElementById('day-b-' + n);
+  if (b) b.style.display = b.style.display === 'none' ? 'block' : 'none';
+};
+
+window.markDay = (n) => {
+  const saved = STATE.get('days') || {};
+  const dk = `day_${n}`;
+  saved[dk] = !saved[dk];
+  STATE.set('days', saved);
+  const anyDone = Object.values(saved).some(Boolean);
+  if (anyDone) STATE.set('days_any', true);
+  updateProgress();
+  initDays();
+};
+
+// ===== OUTS CALC =====
+window.calcOuts = () => {
+  const outs = parseFloat(document.getElementById('outsInput').value);
+  const mult = parseFloat(document.getElementById('streetSel').value);
+  const pot = parseFloat(document.getElementById('potInput').value);
+  const bet = parseFloat(document.getElementById('betInput').value);
+  if (!outs || outs <= 0) return;
+  const equity = Math.min(Math.round(outs * mult), 99);
+  const resEl = document.getElementById('outs-result');
+  document.getElementById('outs-equity').textContent = `~${equity}% de equidade`;
+  if (pot > 0 && bet > 0) {
+    const potOdds = Math.round(bet / (pot + bet + bet) * 100);
+    const shouldCall = equity > potOdds;
+    document.getElementById('outs-decision').textContent =
+      `Pot odds: ${potOdds}% · Equidade: ~${equity}% → ${shouldCall ? '✓ CALL é lucrativo (equidade > pot odds)' : '✗ FOLD é mais correto (equidade < pot odds)'}`;
+  } else {
+    document.getElementById('outs-decision').textContent =
+      `Regra do ${mult === 4 ? '4 (flop — 2 cartas a vir)' : '2 (turn — 1 carta a vir)'}: ${outs} outs × ${mult} = ~${equity}% de equidade`;
+  }
+  resEl.classList.add('show');
+};
+
+// ===== BANKROLL CALC =====
+window.calcBR = () => {
+  const v = parseFloat(document.getElementById('brInput').value);
+  const div = parseFloat(document.getElementById('brType').value);
+  if (!v || v <= 0) return;
+  const max = div === 20 ? v / 20 : v * 0.02;
+  const res = document.getElementById('brResult');
+  document.getElementById('brVal').textContent = 'R$ ' + max.toFixed(2).replace('.',',');
+  document.getElementById('brSub').textContent = div === 20
+    ? `Com R$${v} de bankroll, seu buy-in máximo para cash game é R$${max.toFixed(2).replace('.',',')}`
+    : `Com R$${v} de bankroll, o máximo por torneio é R$${max.toFixed(2).replace('.',',')} (2%)`;
+  res.classList.add('show');
+};
+
+// ===== NAV =====
+window.gto = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({behavior:'smooth',block:'start'}); };
+const SEC_IDS = ['cover','intro','cap1','cap2','cap3','cap4','cap5','cap6','cap7','cap8','cap9','cap10','cap11','cap12','cap14','plan','lab','fim'];
+const NAV_BTNS = document.querySelectorAll('.nav-btn');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) {
+    const i = SEC_IDS.indexOf(e.target.id);
+    NAV_BTNS.forEach((b,j) => b.classList.toggle('on', i===j));
+  }});
+}, { rootMargin:'-52px 0px -50% 0px', threshold: 0 });
+SEC_IDS.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+
+// ===== GLOSSARY TOOLTIPS =====
+const GLOSSARY = {
+  'flop':{'en':'Flop','pt':'As 3 primeiras cartas comunitárias reveladas na mesa. Marca o início do jogo pós-flop.'},
+  'turn':{'en':'Turn','pt':'A 4ª carta comunitária. As apostas ficam maiores nessa fase.'},
+  'river':{'en':'River','pt':'A 5ª e última carta comunitária. Sem mais cartas a vir — hora de decidir de vez.'},
+  'showdown':{'en':'Showdown','pt':'Momento em que os jogadores revelam as cartas para definir quem ganhou o pote.'},
+  'check':{'en':'Check','pt':'Passar a vez sem apostar. Só é possível se ninguém apostou ainda nessa rodada.'},
+  'call':{'en':'Call','pt':'Igualar a aposta do adversário para continuar na mão.'},
+  'raise':{'en':'Raise','pt':'Aumentar a aposta — força os adversários a pagar mais ou desistir.'},
+  'fold':{'en':'Fold','pt':'Desistir da mão e jogar as cartas fora. Evita perder mais fichas com mão fraca.'},
+  'all-in':{'en':'All-In','pt':'Apostar todas as fichas disponíveis de uma vez.'},
+  'blefe':{'en':'Blefe (Bluff)','pt':'Apostar com mão fraca para fazer o adversário desistir, fingindo ter algo forte.'},
+  'bluff':{'en':'Bluff (Blefe)','pt':'Apostar com mão fraca para fazer o adversário desistir, fingindo ter algo forte.'},
+  'semi-blefe':{'en':'Semi-Blefe','pt':'Apostar com mão que ainda não completou, mas tem potencial. Ex: flush draw ou OESD.'},
+  'c-bet':{'en':'C-Bet (Continuation Bet)','pt':'Aposta de continuação do jogador que fez o último raise pré-flop — mantém pressão após o flop.'},
+  'pot odds':{'en':'Pot Odds','pt':'Relação entre o custo do call e o tamanho do pote. Se sua chance de ganhar excede o custo relativo, o call é lucrativo.'},
+  'equidade':{'en':'Equidade (Equity)','pt':'Sua probabilidade (%) de ganhar a mão. Ex: flush draw tem ~35% de equidade no flop.'},
+  'equity':{'en':'Equity (Equidade)','pt':'Probabilidade de ganhar a mão. Flush draw no flop = ~35%. Mais equity = mais valor na sua mão.'},
+  'ev':{'en':'EV (Expected Value)','pt':'Valor Esperado — o lucro médio de uma decisão se repetida muitas vezes. EV+ = decisão correta no longo prazo.'},
+  'range':{'en':'Range','pt':'O conjunto de todas as mãos possíveis que um jogador pode ter numa situação, com base em como jogou até ali.'},
+  'outs':{'en':'Outs','pt':'Cartas que podem completar sua mão. Flush draw = 9 outs; OESD = 8 outs. Regra rápida: outs × 2 ≈ % na turn.'},
+  'flush draw':{'en':'Flush Draw','pt':'4 cartas do mesmo naipe — faltando 1 para o flush. ~18% na turn, ~35% no flop (9 outs × 4).'},
+  'straight draw':{'en':'Straight Draw','pt':'4 cartas em sequência — faltando 1 para completar a sequência (straight).'},
+  'oesd':{'en':'OESD (Open-Ended Straight Draw)','pt':'Sequência aberta nos dois lados (ex: 5-6-7-8 completa com 4 ou 9). 8 outs = ~32% de equidade no flop.'},
+  'gutshot':{'en':'Gutshot','pt':'Straight draw com apenas uma ponta aberta — só 4 outs (ex: 5-6-8-9 precisa do 7). ~16% de equidade no flop.'},
+  'tilt':{'en':'Tilt','pt':'Estado emocional negativo que corrói as decisões. Raiva, frustração, ansiedade — tudo que faz você jogar pior.'},
+  'bankroll':{'en':'Bankroll','pt':'O valor total disponível para jogar. Regra básica: nunca arrisque mais de 2% do bankroll em um único buy-in.'},
+  'buy-in':{'en':'Buy-In','pt':'Valor pago para participar de um jogo ou torneio. Para cash game: tenha 20x o buy-in da mesa no bankroll.'},
+  'stack':{'en':'Stack','pt':'A quantidade de fichas que você tem no momento na mesa.'},
+  'big blind':{'en':'Big Blind','pt':'Aposta obrigatória do segundo jogador à esquerda do dealer — equivale ao dobro do small blind.'},
+  'small blind':{'en':'Small Blind','pt':'Aposta obrigatória do primeiro jogador à esquerda do dealer — metade do big blind.'},
+  'btn':{'en':'BTN (Button/Dealer)','pt':'A melhor posição do jogo — age por último no pós-flop, com máxima vantagem de informação.'},
+  'utg':{'en':'UTG (Under The Gun)','pt':'A pior posição — primeira a agir pré-flop, sem informação de nenhum adversário. Jogue apenas mãos premium.'},
+  '3-bet':{'en':'3-Bet','pt':'O terceiro raise em uma rodada (abertura + re-raise + re-raise). Sinaliza mão muito forte ou blefe polarizado.'},
+  '4-bet':{'en':'4-Bet','pt':'O quarto raise — re-raise do 3-bet. Geralmente indica mão premium (AA, KK) ou blefe de alto risco.'},
+  'fish':{'en':'Fish','pt':'Jogador inexperiente que comete erros básicos — chama muito, blefa sem critério. Alvo fácil de jogadores sólidos.'},
+  'nit':{'en':'Nit','pt':'Jogador extremamente fechado que só joga mãos premium. Fácil de explorar: dobre quando ele aposta forte.'},
+  'lag':{'en':'LAG (Loose-Aggressive)','pt':'Joga muitas mãos agressivamente. Difícil de ler, mas arriscado — requer habilidade avançada.'},
+  'tag':{'en':'TAG (Tight-Aggressive)','pt':'Perfil ideal: joga poucas mãos (seletivo) mas aposta forte quando entra. O mais rentável para iniciantes.'},
+  'icm':{'en':'ICM (Independent Chip Model)','pt':'Modelo que calcula o valor real das fichas em torneios, considerando a estrutura de premiação.'},
+  'bubble':{'en':'Bubble','pt':'Fase final antes da zona de premiação — o próximo eliminado não recebe nada. Cria pressão nas short stacks.'},
+  'value bet':{'en':'Value Bet','pt':'Aposta feita com mão forte para extrair fichas de mãos mais fracas. Objetivo: ser chamado.'},
+  'heads-up':{'en':'Heads-Up','pt':'Confronto mano a mano — apenas 2 jogadores. Ranges abrem muito e posição fica ainda mais importante.'},
+  'board':{'en':'Board','pt':'As cartas comunitárias na mesa (flop + turn + river). Analisar o board = entender o que o adversário pode ter.'},
+  'suited':{'en':'Suited','pt':'Duas cartas do mesmo naipe. Mãos suited têm mais valor — podem completar flush.'},
+  'offsuit':{'en':'Offsuit','pt':'Duas cartas de naipes diferentes. Perdem a possibilidade de flush draw vs. a versão suited.'},
+  'gto':{'en':'GTO (Game Theory Optimal)','pt':'Estratégia matematicamente equilibrada que não pode ser explorada — independente do que o adversário faz.'},
+  'fold equity':{'en':'Fold Equity','pt':'A probabilidade de o adversário desistir quando você aposta — parte crucial do valor de um blefe ou semi-blefe.'},
+  'check-raise':{'en':'Check-Raise','pt':'Checar para o adversário apostar, depois levantar. Uma das jogadas mais fortes — mostra força ou pressiona com draw.'},
+  'implied odds':{'en':'Implied Odds','pt':'O lucro futuro se completar sua mão — além do pote atual. Justifica draws com pot odds aparentemente ruins.'},
+  'slow play':{'en':'Slow Play','pt':'Jogar passivamente com mão forte para esconder a força e induzir o adversário a apostar mais.'},
+  'overbet':{'en':'Overbet','pt':'Apostar mais de 100% do pote. Jogada polarizante — usada com mãos muito fortes ou como blefe de alto compromisso.'},
+  'texas hold\'em':{'en':'Texas Hold\'em','pt':'O tipo mais popular de poker — 2 cartas privadas + 5 comunitárias. A melhor combinação de 5 vence o pote.'},
+  'pré-flop':{'en':'Pré-Flop','pt':'A fase antes das cartas comunitárias. Decisões pré-flop definem toda a dinâmica da mão.'},
+  'pre-flop':{'en':'Pre-Flop','pt':'A fase antes das cartas comunitárias. Abertura, 3-bet e fold determinam quem entra no pote.'},
+};
+
+(function(){
+  const tipEl = document.createElement('div');
+  tipEl.id = 'glossary-tip';
+  tipEl.innerHTML = '<div class="gt-term"></div><div class="gt-def"></div>';
+  document.body.appendChild(tipEl);
+
+  function positionTip(x, y) {
+    const tw = 260;
+    let left = x - tw / 2;
+    left = Math.max(16, Math.min(left, window.innerWidth - tw - 16));
+    let top = y - 115;
+    if (top < 70) top = y + 24;
+    tipEl.style.left = left + 'px';
+    tipEl.style.top = top + 'px';
+  }
+
+  function showTip(key, x, y) {
+    const g = GLOSSARY[key]; if (!g) return;
+    tipEl.querySelector('.gt-term').textContent = g.en;
+    tipEl.querySelector('.gt-def').textContent = g.pt;
+    positionTip(x, y);
+    tipEl.classList.add('show');
+  }
+
+  document.addEventListener('mouseover', e => {
+    const t = e.target.closest('.pterm');
+    if (t) showTip(t.dataset.key, e.clientX, e.clientY);
+    else hideTip();
+  });
+  document.addEventListener('mousemove', e => {
+    if (tipEl.classList.contains('show')) positionTip(e.clientX, e.clientY);
+  });
+  document.addEventListener('mouseout', e => {
+    if (!e.relatedTarget || !e.relatedTarget.closest('.pterm')) hideTip();
+  });
+  function hideTip(){ tipEl.classList.remove('show'); }
+
+  let tapTimer;
+  document.addEventListener('touchstart', e => {
+    const t = e.target.closest('.pterm');
+    if (!t) { hideTip(); return; }
+    tapTimer = setTimeout(() => {
+      const touch = e.touches[0];
+      showTip(t.dataset.key, touch.clientX, touch.clientY);
+    }, 350);
+  }, { passive: true });
+  document.addEventListener('touchend', () => clearTimeout(tapTimer));
+  document.addEventListener('touchmove', () => { clearTimeout(tapTimer); hideTip(); }, { passive: true });
+
+  window.initGlossary = function() {
+    const keys = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length);
+    const escaped = keys.map(k => k.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'));
+    const pattern = new RegExp('(?<![\\w-])(' + escaped.join('|') + ')(?![\\w-])', 'gi');
+
+    const textNodes = [];
+    function collect(node) {
+      if (node.nodeType === 3) {
+        textNodes.push(node);
+      } else if (node.nodeType === 1) {
+        const tag = node.tagName;
+        if (['SCRIPT','STYLE','BUTTON','INPUT','SELECT','TEXTAREA'].includes(tag)) return;
+        const cl = node.classList;
+        if (cl.contains('pterm') || cl.contains('nav') || cl.contains('range-grid') ||
+            cl.contains('quiz-body') || cl.contains('ficha-btn') || cl.contains('ficha-title')) return;
+        Array.from(node.childNodes).forEach(collect);
+      }
+    }
+    document.querySelectorAll('.sec-pad, .ficha-sec').forEach(collect);
+
+    textNodes.forEach(node => {
+      const text = node.textContent;
+      if (!pattern.test(text)) return;
+      pattern.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0, match;
+      while ((match = pattern.exec(text)) !== null) {
+        const key = match[0].toLowerCase();
+        if (!GLOSSARY[key]) continue;
+        if (match.index > last) frag.appendChild(document.createTextNode(text.slice(last, match.index)));
+        const span = document.createElement('span');
+        span.className = 'pterm';
+        span.textContent = match[0];
+        span.dataset.key = key;
+        frag.appendChild(span);
+        last = match.index + match[0].length;
+      }
+      pattern.lastIndex = 0;
+      if (last === 0) return;
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  };
+})();
+
+// ===== PUSH/FOLD CALC =====
+window.calcPushFold = () => {
+  const stack = parseFloat(document.getElementById('pfStack').value);
+  const hand = document.getElementById('pfHand').value;
+  const res = document.getElementById('pfResult');
+  const dec = document.getElementById('pfDecision');
+  const rea = document.getElementById('pfReason');
+  if (!stack || stack <= 0) { res.classList.add('show'); dec.textContent='Digite o stack.'; rea.textContent=''; return; }
+  let decision, reason;
+  if (stack <= 5) {
+    decision = '🚀 PUSH ALL-IN'; reason = `Com ${stack}bb, qualquer mão razoável é push. Stack pequeno demais para jogar pós-flop.`;
+  } else if (stack <= 10) {
+    if (hand === 'premium' || hand === 'strong') {
+      decision = '🚀 PUSH ALL-IN'; reason = `Com ${stack}bb e mão forte, push é padrão. Maximize fold equity e isolamento.`;
+    } else if (hand === 'medium') {
+      decision = '⚠️ PUSH (BTN/CO) ou FOLD (EP/MP)'; reason = `Com ${stack}bb, mãos médias são push do BTN/CO. De posição cedo, fold é mais correto.`;
+    } else {
+      decision = '❌ FOLD'; reason = `Com ${stack}bb e mão fraca, não há fold equity suficiente para justificar o risco.`;
+    }
+  } else if (stack <= 15) {
+    if (hand === 'premium') {
+      decision = '🚀 PUSH ou OPEN 2.5bb'; reason = `Com ${stack}bb e mão premium, pode abrir normal ou push. Ambos são válidos.`;
+    } else if (hand === 'strong') {
+      decision = '🚀 PUSH ALL-IN'; reason = `Com ${stack}bb, mãos fortes são push — especialmente de posição late.`;
+    } else if (hand === 'medium') {
+      decision = '⚠️ PUSH só de BTN/SB'; reason = `Com ${stack}bb, mãos médias só viram push de posição muito late.`;
+    } else {
+      decision = '❌ FOLD'; reason = `Com ${stack}bb, mãos fracas têm pouca fold equity. Aguarde mão melhor.`;
+    }
+  } else {
+    decision = '📋 OPEN NORMAL (2.5–3bb)'; reason = `Com ${stack}bb, stack suficiente para jogar pós-flop. Use ranges normais de abertura.`;
+  }
+  res.classList.add('show'); dec.textContent = decision; rea.textContent = reason;
+};
+
+// ===== RANGE CHART =====
+const RANKS = ['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
+const PLAY_RANGES = {
+  UTG: ['AA','KK','QQ','JJ','TT','99','AKs','AKo','AQs','AJs','ATs','KQs','AQo'],
+  MP:  ['AA','KK','QQ','JJ','TT','99','88','AKs','AKo','AQs','AJs','ATs','A9s','KQs','KJs','QJs','JTs','AQo','KQo'],
+  CO:  ['AA','KK','QQ','JJ','TT','99','88','77','AKs','AKo','AQs','AJs','ATs','A9s','A8s','KQs','KJs','KTs','QJs','JTs','T9s','98s','AQo','KQo','AJo'],
+  BTN: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','AKs','AKo','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','QJs','QTs','JTs','J9s','T9s','T8s','98s','97s','87s','76s','65s','AQo','KQo','AJo','ATo','KJo','QJo'],
+  SB:  ['AA','KK','QQ','JJ','TT','99','88','77','AKs','AKo','AQs','AJs','ATs','A9s','A8s','A5s','A4s','KQs','KJs','KTs','QJs','JTs','T9s','98s','AQo','KQo','AJo','KQo']
+};
+const MAYBE_RANGES = {
+  UTG: ['99','KJs','QJs','JTs'],
+  MP:  ['77','66','A8s','KTs','T9s','98s','87s','AJo'],
+  CO:  ['66','55','44','A7s','A6s','A5s','A4s','A3s','A2s','K9s','Q9s','J9s','T8s','87s','76s','65s','ATo','QJo'],
+  BTN: ['44','33','22','K8s','K7s','K6s','K5s','K4s','K3s','K2s','Q9s','Q8s','J8s','T7s','96s','86s','75s','64s','54s','ATo','KTo','QTo','JTo','KJo','ATo'],
+  SB:  ['66','55','44','A7s','A6s','K9s','Q9s','J9s','T8s','87s','76s','65s','ATo','KJo','QJo','JTo']
+};
+
+function renderRangeGrid(pos) {
+  const grid = document.getElementById('range-grid');
+  if (!grid) return;
+  const play = new Set(PLAY_RANGES[pos] || []);
+  const maybe = new Set(MAYBE_RANGES[pos] || []);
+  grid.innerHTML = '';
+  RANKS.forEach((r, i) => {
+    RANKS.forEach((c, j) => {
+      let hand;
+      if (i === j) hand = r + r;
+      else if (i < j) hand = r + c + 's';
+      else hand = c + r + 'o';
+      const cell = document.createElement('div');
+      cell.className = 'rg-cell' + (play.has(hand) ? ' play' : maybe.has(hand) ? ' maybe' : ' fold');
+      cell.textContent = hand;
+      grid.appendChild(cell);
+    });
+  });
+}
+
+window.showRange = (pos, btn) => {
+  document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderRangeGrid(pos);
+};
+
+// ===== FICHA DE MESA =====
+window.toggleFicha = () => {
+  const overlay = document.getElementById('fichaOverlay');
+  if (!overlay) return;
+  overlay.classList.toggle('show');
+  document.body.style.overflow = overlay.classList.contains('show') ? 'hidden' : '';
+};
+window.closeFichaOnBg = (e) => {
+  if (e.target === document.getElementById('fichaOverlay')) window.toggleFicha();
+};
+
+// ===== FEEDBACK / QUESTIONÁRIO FINAL =====
+window.sendFeedback = () => {
+  const r1 = (document.getElementById('fb1').value.trim()) || '(não preenchido)';
+  const r2 = (document.getElementById('fb2').value.trim()) || '(não preenchido)';
+  const r3 = (document.getElementById('fb3').value.trim()) || '(não preenchido)';
+  const body = `Meu feedback — Treinador Interativo de Poker do Zero\n\n1. Como era minha situação antes:\n${r1}\n\n2. O que aprendi / o que mudou:\n${r2}\n\n3. Recomendaria? Por quê:\n${r3}\n\n---\nEnviado pelo Treinador Interativo · Poker do Zero`;
+  const mailtoLink = 'mailto:pokerdozerooficial@gmail.com?subject=Feedback%20%E2%80%94%20Poker%20do%20Zero&body=' + encodeURIComponent(body);
+  document.getElementById('fbkForm').innerHTML = '<div class="fbk-sent"><div style="font-size:36px;margin-bottom:12px">🙏</div><div style="font-family:var(--fd);font-size:20px;color:var(--gold);margin-bottom:8px">Obrigado!</div><div style="font-size:14px;color:var(--fg2)">Seu e-mail foi preparado. Se não abriu automaticamente,<br>escreva para <strong style="color:var(--fg)">pokerdozerooficial@gmail.com</strong></div></div>';
+  window.location.href = mailtoLink;
+};
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12','q14'].forEach(k => initQuiz(k));
+  initTrainer();
+  initDecisionSim();
+  initDays();
+  updateProgress();
+  renderRangeGrid('UTG');
+  initGlossary();
+});
+</script>
+</body>
+</html>
