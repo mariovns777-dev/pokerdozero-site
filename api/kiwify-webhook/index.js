@@ -76,11 +76,17 @@ module.exports = async function (context, req) {
   }
 
   try {
-    await Promise.all(groups.map(groupId => addSubscriberToGroup(email, name, groupId)));
+    const results = await Promise.all(groups.map(groupId => addSubscriberToGroup(email, name, groupId)));
+    const failed = results.filter(r => r.status >= 400);
+    if (failed.length > 0) {
+      context.log.error("MailerLite error:", JSON.stringify(failed));
+      context.res = { status: 200, body: `OK_BUT_ML_ERROR: ${failed.map(r => r.status + " " + r.body).join(" | ")}` };
+      return;
+    }
     context.log(`✅ ${email} adicionado ao(s) grupo(s): ${groups.join(", ")}`);
     context.res = { status: 200, body: "OK" };
   } catch (err) {
     context.log.error("Erro MailerLite:", err);
-    context.res = { status: 500, body: "Internal error" };
+    context.res = { status: 500, body: "Internal error: " + err.message };
   }
 };
