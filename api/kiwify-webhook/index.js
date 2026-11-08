@@ -1,7 +1,7 @@
 const https = require("https");
 
 const MAILERLITE_API_KEY = process.env.MAILERLITE_API_KEY;
-const KIWIFY_TOKEN = process.env.KIWIFY_WEBHOOK_TOKEN || "824ux3qnboe";
+const KIWIFY_TOKEN = process.env.KIWIFY_WEBHOOK_TOKEN || "wztwdsfhdkt";
 
 // Mapeamento produto Kiwify → grupo(s) MailerLite
 const PRODUCT_GROUPS = {
