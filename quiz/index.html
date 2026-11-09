@@ -1,0 +1,918 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Quiz Poker do Zero</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg:   #09090c;
+  --bg2:  #0f0f14;
+  --bg3:  #161620;
+  --bg4:  #1c1c28;
+  --bg5:  #22222f;
+  --fg:   #ede5d5;
+  --fg2:  #9d97ac;
+  --fg3:  #3c3850;
+  --red:  #c0392b;
+  --red2: rgba(192,57,43,.18);
+  --red3: rgba(192,57,43,.08);
+  --gold: #c9a84c;
+  --gold2:rgba(201,168,76,.18);
+  --gold3:rgba(201,168,76,.08);
+  --green:#27ae60;
+  --grn2: rgba(39,174,96,.15);
+  --blue: #4a90d9;
+  --blue2:rgba(74,144,217,.15);
+  --bord: #1e1e2a;
+  --fd: 'Playfair Display', Georgia, serif;
+  --fb: 'Inter', -apple-system, sans-serif;
+  --r: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--fb);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100%;
+  padding-left:  max(16px, env(safe-area-inset-left,  0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 32px 60px;
+}
+
+.card {
+  width: 100%;
+  max-width: 580px;
+  background: var(--bg2);
+  border: 1px solid var(--bord);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.card-header {
+  background: var(--bg3);
+  border-bottom: 1px solid var(--bord);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  font-family: var(--fd);
+  font-size: 14px;
+  color: var(--fg);
+}
+.brand span { color: var(--gold); }
+.suits {
+  font-size: 12px;
+  letter-spacing: .2em;
+  color: var(--fg3);
+}
+.suits .r { color: var(--red); opacity: .6; }
+
+.progress-wrap {
+  padding: 16px 24px 0;
+}
+.progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.progress-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--fg2);
+}
+.progress-count {
+  font-size: 11px;
+  color: var(--fg3);
+  font-variant-numeric: tabular-nums;
+}
+.progress-bar {
+  height: 3px;
+  background: var(--bg4);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  border-radius: 2px;
+  transition: width .4s cubic-bezier(.4,0,.2,1);
+}
+
+.intro-body {
+  padding: 48px 32px 40px;
+  text-align: center;
+}
+.intro-suits {
+  font-size: 28px;
+  letter-spacing: .3em;
+  margin-bottom: 24px;
+}
+.intro-suits .r { color: var(--red); }
+.intro-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 14px;
+  display: block;
+}
+.intro-body h1 {
+  font-family: var(--fd);
+  font-size: clamp(24px, 5vw, 34px);
+  color: var(--fg);
+  line-height: 1.2;
+  margin-bottom: 14px;
+  text-wrap: balance;
+}
+.intro-body h1 em {
+  font-style: italic;
+  color: var(--gold);
+}
+.intro-body p {
+  font-size: 15px;
+  color: var(--fg2);
+  line-height: 1.6;
+  max-width: 42ch;
+  margin: 0 auto 32px;
+}
+.quiz-meta {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+.meta-chip {
+  font-size: 12px;
+  color: var(--fg2);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--gold);
+  color: #0a0808;
+  font-family: var(--fb);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 15px 40px;
+  border-radius: var(--r);
+  border: none;
+  cursor: pointer;
+  transition: filter .15s, transform .1s;
+  text-decoration: none;
+}
+.btn-start:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-start:active { transform: translateY(0); }
+
+.q-body {
+  padding: 28px 24px 32px;
+}
+.q-category {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+  display: block;
+}
+.q-text {
+  font-family: var(--fd);
+  font-size: clamp(17px, 3vw, 21px);
+  color: var(--fg);
+  line-height: 1.35;
+  margin-bottom: 24px;
+  text-wrap: balance;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg3);
+  border: 1px solid var(--bord);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  text-align: left;
+  width: 100%;
+  color: var(--fg);
+  font-family: var(--fb);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.opt:hover { border-color: var(--fg3); background: var(--bg4); }
+.opt.selected {
+  border-color: var(--gold);
+  background: var(--gold3);
+}
+.opt-letter {
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--bg4);
+  border: 1px solid var(--bord);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fg3);
+  transition: background .15s, border-color .15s, color .15s;
+  margin-top: 1px;
+}
+.opt.selected .opt-letter {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0a0808;
+}
+.opt-text { min-width: 0; }
+
+.q-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  gap: 12px;
+}
+.btn-back {
+  background: none;
+  border: 1px solid var(--bord);
+  color: var(--fg2);
+  font-family: var(--fb);
+  font-size: 13px;
+  padding: 10px 20px;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.btn-back:hover { border-color: var(--fg3); color: var(--fg); }
+.btn-next {
+  background: var(--red);
+  color: white;
+  border: none;
+  font-family: var(--fb);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 28px;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: filter .15s;
+  opacity: .4;
+  pointer-events: none;
+}
+.btn-next.enabled {
+  opacity: 1;
+  pointer-events: auto;
+}
+.btn-next.enabled:hover { filter: brightness(1.1); }
+
+.gate-body {
+  padding: 40px 28px;
+  text-align: center;
+}
+.gate-icon {
+  font-size: 48px;
+  margin-bottom: 20px;
+  display: block;
+}
+.gate-body h2 {
+  font-family: var(--fd);
+  font-size: clamp(20px, 4vw, 26px);
+  color: var(--fg);
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+.gate-body p {
+  font-size: 14px;
+  color: var(--fg2);
+  margin-bottom: 28px;
+  max-width: 36ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.form-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--bord);
+  border-radius: var(--r);
+  padding: 13px 16px;
+  color: var(--fg);
+  font-family: var(--fb);
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s;
+}
+.form-input::placeholder { color: var(--fg3); }
+.form-input:focus { border-color: var(--gold); }
+.btn-reveal {
+  width: 100%;
+  background: var(--gold);
+  color: #0a0808;
+  border: none;
+  font-family: var(--fb);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 15px;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: filter .15s;
+  margin-bottom: 10px;
+}
+.btn-reveal:hover { filter: brightness(1.08); }
+.gate-privacy {
+  font-size: 11px;
+  color: var(--fg3);
+}
+
+.result-body {
+  padding: 0;
+}
+.result-header {
+  padding: 32px 28px 28px;
+  text-align: center;
+  border-bottom: 1px solid var(--bord);
+  position: relative;
+  overflow: hidden;
+}
+.result-emoji {
+  font-size: 52px;
+  margin-bottom: 14px;
+  display: block;
+  animation: pop .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes pop {
+  from { transform: scale(0.5); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.result-level {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: block;
+}
+.result-title {
+  font-family: var(--fd);
+  font-size: clamp(22px, 4vw, 30px);
+  color: var(--fg);
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+.result-score {
+  font-size: 12px;
+  color: var(--fg2);
+}
+.score-bar-wrap {
+  margin: 16px auto 0;
+  max-width: 220px;
+}
+.score-bar {
+  height: 6px;
+  background: var(--bg4);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.score-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width .8s cubic-bezier(.4,0,.2,1) .3s;
+}
+
+.result-desc {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--bord);
+}
+.result-desc p {
+  font-size: 15px;
+  color: var(--fg2);
+  line-height: 1.65;
+}
+.result-desc p + p { margin-top: 12px; }
+.result-desc strong { color: var(--fg); }
+
+.result-strengths {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--bord);
+}
+.strengths-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--fg3);
+  margin-bottom: 12px;
+  display: block;
+}
+.strength-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.strength-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--fg2);
+}
+.strength-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.result-cta {
+  padding: 28px;
+  text-align: center;
+  background: var(--bg3);
+}
+.result-cta .eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  display: block;
+  margin-bottom: 10px;
+}
+.result-cta h3 {
+  font-family: var(--fd);
+  font-size: clamp(17px, 3vw, 22px);
+  color: var(--fg);
+  margin-bottom: 8px;
+  text-wrap: balance;
+}
+.result-cta p {
+  font-size: 13px;
+  color: var(--fg2);
+  margin-bottom: 20px;
+}
+.btn-cta {
+  display: block;
+  background: var(--gold);
+  color: #0a0808;
+  font-family: var(--fb);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 15px 24px;
+  border-radius: var(--r);
+  text-decoration: none;
+  transition: filter .15s;
+  margin-bottom: 10px;
+}
+.btn-cta:hover { filter: brightness(1.08); }
+.cta-guarantee {
+  font-size: 11px;
+  color: var(--fg3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.screen {
+  animation: fadeIn .25s ease both;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.profile-fish     { --accent: #4a90d9; --accent-soft: rgba(74,144,217,.12); }
+.profile-reader   { --accent: #9b59b6; --accent-soft: rgba(155,89,182,.12); }
+.profile-feeling  { --accent: #c0392b; --accent-soft: rgba(192,57,43,.12); }
+.profile-evolving { --accent: #c9a84c; --accent-soft: rgba(201,168,76,.12); }
+
+.result-level     { color: var(--accent); }
+.score-bar-fill   { background: var(--accent); }
+.strength-dot     { background: var(--accent); }
+
+@media (max-width: 420px) {
+  .intro-body, .q-body, .gate-body { padding-left: 18px; padding-right: 18px; }
+  .result-header, .result-desc, .result-strengths, .result-cta { padding-left: 18px; padding-right: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="page">
+  <div class="card">
+
+    <div class="card-header">
+      <span class="brand">Poker <span>do Zero</span></span>
+      <span class="suits">♠ <span class="r">♥ ♦</span> ♣</span>
+    </div>
+
+    <div class="screen active" id="s-intro">
+      <div class="intro-body">
+        <div class="intro-suits">♠ <span class="r">♥</span> <span class="r">♦</span> ♣</div>
+        <span class="intro-eyebrow">Teste gratuito · 2 minutos</span>
+        <h1>Qual é o seu <em>perfil</em><br>de jogador de poker?</h1>
+        <p>7 perguntas revelam onde você está hoje — e o que fazer para ganhar de forma consistente.</p>
+        <div class="quiz-meta">
+          <span class="meta-chip">📋 7 perguntas</span>
+          <span class="meta-chip">⏱ ~2 minutos</span>
+          <span class="meta-chip">🎯 4 perfis</span>
+        </div>
+        <button class="btn-start" onclick="startQuiz()">Descobrir meu perfil →</button>
+      </div>
+    </div>
+
+    <div class="screen" id="s-quiz">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span class="progress-label">Pergunta <span id="q-current">1</span> de 7</span>
+          <span class="progress-count" id="q-pct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="q-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="q-body" id="q-body"></div>
+    </div>
+
+    <div class="screen" id="s-gate">
+      <div class="gate-body">
+        <span class="gate-icon">🃏</span>
+        <h2>Seu perfil está pronto!</h2>
+        <p>Digite seu e-mail para revelar seu resultado e receber dicas personalizadas para o seu nível.</p>
+        <div class="form-group">
+          <input class="form-input" type="text" id="gate-name" placeholder="Seu nome" autocomplete="given-name">
+          <input class="form-input" type="email" id="gate-email" placeholder="Seu melhor e-mail" autocomplete="email">
+        </div>
+        <button class="btn-reveal" onclick="revealResult()">Ver meu resultado →</button>
+        <p class="gate-privacy">🔒 Sem spam. Você pode cancelar a qualquer hora.</p>
+      </div>
+    </div>
+
+    <div class="screen" id="s-result">
+      <div class="result-body" id="result-body"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    cat: 'Experiência',
+    text: 'Com que frequência você joga poker?',
+    opts: [
+      'Nunca joguei de verdade — só conheço o básico',
+      'De vez em quando, em reuniões com amigos',
+      'Regularmente, algumas vezes por mês',
+      'Frequentemente — já jogo online também'
+    ]
+  },
+  {
+    cat: 'Pré-Flop',
+    text: 'Alguém faz um raise antes de você. O que passa pela sua cabeça?',
+    opts: [
+      'Fico com medo — fecho a maioria das mãos',
+      'Depende da minha mão — se for boa, chamo',
+      'Avalio a posição e o tamanho do raise antes de decidir',
+      'Considero o range do adversário e minha posição relativa'
+    ]
+  },
+  {
+    cat: 'Matemática',
+    text: 'O que são "pot odds"?',
+    opts: [
+      'Nunca ouvi esse termo',
+      'Já ouvi falar mas não sei aplicar',
+      'É a relação entre o pote e o custo do call',
+      'É a relação que comparo com minha equidade para decidir call ou fold'
+    ]
+  },
+  {
+    cat: 'Leitura de Flop',
+    text: 'Flop: A♠ 7♦ 2♣ — Você fez raise pré-flop. Adversário checou. O que você faz?',
+    opts: [
+      'Checo — prefiro não arriscar',
+      'Aposto tudo (all-in) para maximizar',
+      'Aposto pequeno, ~25-30% do pote',
+      'Aposto 25-33% — board seco favorece quem abriu; extrai valor sem assustar'
+    ]
+  },
+  {
+    cat: 'Equidade',
+    text: 'Você tem flush draw (9 outs) no flop. Usando a Regra do 4, sua equidade aproximada é:',
+    opts: [
+      'Não sei calcular isso',
+      'Uns 20% talvez?',
+      '~36% — 9 outs × 4',
+      '~36% no flop (9×4) e ~18% no turn (9×2) — comparo com pot odds para decidir'
+    ]
+  },
+  {
+    cat: 'Posição',
+    text: 'Você está no botão (melhor posição) com A♥ K♦. Adversário do CO abre para 3bb. Você:',
+    opts: [
+      'Chamo — prefiro não arriscar fichas cedo',
+      'Chamo ou fecho, depende do humor',
+      'Subo (3-bet) — é uma mão forte em boa posição',
+      'Faço 3-bet para isolar e jogar in-position com vantagem de range'
+    ]
+  },
+  {
+    cat: 'Mentalidade',
+    text: 'Qual é o seu maior obstáculo para melhorar hoje?',
+    opts: [
+      'Ainda não entendo bem as regras e as mãos',
+      'Sei as regras mas perco com frequência sem entender por quê',
+      'Sei a teoria mas não consigo aplicar na hora H',
+      'Falta consistência — às vezes acerto, às vezes erro as mesmas situações'
+    ]
+  }
+];
+
+const PROFILES = [
+  {
+    id: 'fish',
+    cls: 'profile-fish',
+    emoji: '🐟',
+    level: 'Nível 1 de 4 — Iniciante',
+    title: 'O Peixão',
+    desc: [
+      'Você está no começo da jornada — e está no lugar certo. A maioria das pessoas tenta aprender poker assistindo YouTube por meses e nunca evolui de verdade.',
+      '<strong>A boa notícia:</strong> quem aprende com método desde o início chega ao nível intermediário em semanas, não meses. Você tem a vantagem de não ter vícios para corrigir.'
+    ],
+    strengths: [
+      { dot: true, text: 'Ponto de partida limpo — sem maus hábitos a corrigir' },
+      { dot: true, text: 'Alta margem de evolução com o método certo' },
+      { dot: false, text: 'Falta: fundamentos de posição e seleção de mãos' },
+      { dot: false, text: 'Falta: noção de equidade e pot odds' }
+    ],
+    cta_title: 'O Treinador foi feito para você',
+    cta_desc: 'Capítulos progressivos, quizzes com feedback e plano de 7 dias do iniciante ao primeiro jogo de dinheiro real.',
+    cta_btn: 'Quero o Treinador — R$47'
+  },
+  {
+    id: 'reader',
+    cls: 'profile-reader',
+    emoji: '📚',
+    level: 'Nível 2 de 4 — Teórico',
+    title: 'O Leitor Teórico',
+    desc: [
+      'Você tem a base. Leu, assistiu, entende as regras e a hierarquia de mãos. Mas na mesa, o conhecimento não vira decisão com a mesma facilidade que no papel.',
+      '<strong>Esse é o gap mais comum:</strong> saber a teoria e não conseguir aplicar sob pressão. A solução não é mais teoria — é prática com feedback imediato.'
+    ],
+    strengths: [
+      { dot: true, text: 'Base teórica já construída — fundamentos sólidos' },
+      { dot: true, text: 'Entende hierarquia de mãos e fluxo do jogo' },
+      { dot: false, text: 'Falta: transformar teoria em decisão rápida' },
+      { dot: false, text: 'Falta: pot odds e leitura de flop na prática' }
+    ],
+    cta_title: 'O Treinador é sua arena de prática',
+    cta_desc: 'Simulador de decisão com 7 cenários reais, Hand Trainer e calculadoras interativas — o que livros e vídeos não entregam.',
+    cta_btn: 'Quero Praticar — R$47'
+  },
+  {
+    id: 'feeling',
+    cls: 'profile-feeling',
+    emoji: '🎲',
+    level: 'Nível 3 de 4 — Instintivo',
+    title: 'O Jogador de Feeling',
+    desc: [
+      'Você já tem experiência de mesa. Conhece as mãos, entende posição e já ganhou algumas sessões. Mas sua tomada de decisão ainda é mais instinto do que cálculo.',
+      '<strong>O próximo nível:</strong> poker tem uma camada matemática que separa quem ganha de forma consistente de quem ganha "às vezes". Pot odds e leitura de flop são os dois conceitos que mais movem o resultado.'
+    ],
+    strengths: [
+      { dot: true, text: 'Experiência real de mesa — entende o ritmo do jogo' },
+      { dot: true, text: 'Lê situações por instinto — base para evoluir' },
+      { dot: false, text: 'Falta: cálculo de equidade e pot odds aplicado' },
+      { dot: false, text: 'Falta: leitura sistemática de textura de flop' }
+    ],
+    cta_title: 'Os capítulos exclusivos são para você',
+    cta_desc: 'Capítulo 4 (Pot Odds & Outs) e Capítulo 5 (Leitura de Flop & C-bet) são exclusivos do Treinador — não estão em nenhum guia gratuito.',
+    cta_btn: 'Quero os Caps Exclusivos — R$47'
+  },
+  {
+    id: 'evolving',
+    cls: 'profile-evolving',
+    emoji: '🚀',
+    level: 'Nível 4 de 4 — Em Evolução',
+    title: 'O Jogador em Evolução',
+    desc: [
+      'Você está à frente de 90% dos jogadores casuais. Conhece equidade, posição, pot odds — conceitos que a maioria nunca aprende. Seus resultados são bons, mas ainda não são consistentes.',
+      '<strong>O que separa você do próximo nível:</strong> não é mais conhecimento — é a aplicação sistemática do que você já sabe. Um simulador que te força a verbalizar a decisão antes de executar faz mais do que mais teoria.'
+    ],
+    strengths: [
+      { dot: true, text: 'Noção de equidade e pot odds — base avançada' },
+      { dot: true, text: 'Decisões pré-flop corretas na maioria das situações' },
+      { dot: false, text: 'Falta: consistência em situações pós-flop complexas' },
+      { dot: false, text: 'Falta: automação das decisões para reduzir erros' }
+    ],
+    cta_title: 'O Simulador de Decisão é o seu diferencial',
+    cta_desc: '7 cenários reais com análise de cada decisão. Para quem já sabe a teoria e precisa transformar em consistência de mesa.',
+    cta_btn: 'Quero o Treinador — R$47'
+  }
+];
+
+let answers = [];
+let current = 0;
+
+function startQuiz() {
+  show('s-quiz');
+  renderQuestion(0);
+}
+
+function renderQuestion(idx) {
+  current = idx;
+  const q = QUESTIONS[idx];
+  const pct = Math.round((idx / QUESTIONS.length) * 100);
+
+  document.getElementById('q-current').textContent = idx + 1;
+  document.getElementById('q-pct').textContent = pct + '%';
+  document.getElementById('q-bar').style.width = pct + '%';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const selected = answers[idx] !== undefined ? answers[idx] : -1;
+
+  document.getElementById('q-body').innerHTML = `
+    <span class="q-category">${q.cat}</span>
+    <div class="q-text">${q.text}</div>
+    <div class="options">
+      ${q.opts.map((o, i) => `
+        <button class="opt${selected === i ? ' selected' : ''}" onclick="selectOpt(${i})">
+          <span class="opt-letter">${letters[i]}</span>
+          <span class="opt-text">${o}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="q-nav">
+      <button class="btn-back" onclick="goBack()" ${idx === 0 ? 'style="visibility:hidden"' : ''}>← Voltar</button>
+      <button class="btn-next${selected >= 0 ? ' enabled' : ''}" id="btn-next" onclick="goNext()">
+        ${idx === QUESTIONS.length - 1 ? 'Ver resultado →' : 'Próxima →'}
+      </button>
+    </div>
+  `;
+}
+
+function selectOpt(i) {
+  answers[current] = i;
+  document.querySelectorAll('.opt').forEach((el, idx) => {
+    el.classList.toggle('selected', idx === i);
+    el.querySelector('.opt-letter').style.background = idx === i ? 'var(--gold)' : '';
+    el.querySelector('.opt-letter').style.borderColor = idx === i ? 'var(--gold)' : '';
+    el.querySelector('.opt-letter').style.color = idx === i ? '#0a0808' : '';
+  });
+  const btn = document.getElementById('btn-next');
+  if (btn) { btn.classList.add('enabled'); }
+}
+
+function goNext() {
+  if (answers[current] === undefined) return;
+  if (current < QUESTIONS.length - 1) {
+    renderQuestion(current + 1);
+  } else {
+    show('s-gate');
+  }
+}
+
+function goBack() {
+  if (current > 0) renderQuestion(current - 1);
+}
+
+function subscribeMailerLite(name, email) {
+  const cbName = 'mlCb_' + Date.now();
+  const params = new URLSearchParams({
+    'fields[email]': email,
+    'fields[name]': name || '',
+    'ml-submit': '1',
+    'anticsrf': 'true'
+  });
+  window[cbName] = function() {
+    try { delete window[cbName]; } catch(e) {}
+  };
+  const s = document.createElement('script');
+  s.src = 'https://assets.mailerlite.com/jsonp/2777307/forms/203523096558175252/subscribe?' + params + '&callback=' + cbName;
+  s.onerror = function() { try { delete window[cbName]; } catch(e) {} };
+  document.head.appendChild(s);
+}
+
+function revealResult() {
+  const name = document.getElementById('gate-name').value.trim();
+  const email = document.getElementById('gate-email').value.trim();
+  if (!email || !email.includes('@')) {
+    document.getElementById('gate-email').focus();
+    document.getElementById('gate-email').style.borderColor = 'var(--red)';
+    return;
+  }
+
+  subscribeMailerLite(name, email);
+
+  const score = answers.reduce((s, v) => s + (v + 1), 0);
+  let profile;
+  if      (score <= 11) profile = PROFILES[0];
+  else if (score <= 17) profile = PROFILES[1];
+  else if (score <= 23) profile = PROFILES[2];
+  else                  profile = PROFILES[3];
+
+  const maxScore = QUESTIONS.length * 4;
+  const pct = Math.round((score / maxScore) * 100);
+
+  document.getElementById('result-body').innerHTML = `
+    <div class="result-header ${profile.cls}">
+      <span class="result-emoji">${profile.emoji}</span>
+      <span class="result-level">${profile.level}</span>
+      <div class="result-title">${profile.title}</div>
+      <div class="result-score">${score} de ${maxScore} pontos</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar">
+          <div class="score-bar-fill" id="score-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="result-desc">
+      ${profile.desc.map(d => `<p>${d}</p>`).join('')}
+    </div>
+    <div class="result-strengths ${profile.cls}">
+      <span class="strengths-label">Seu diagnóstico</span>
+      <div class="strength-items">
+        ${profile.strengths.map(s => `
+          <div class="strength-item">
+            <span class="strength-dot" style="${s.dot ? '' : 'background:var(--fg3)'}"></span>
+            <span>${s.text}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="result-cta">
+      <span class="eyebrow">Próximo passo recomendado</span>
+      <h3>${profile.cta_title}</h3>
+      <p>${profile.cta_desc}</p>
+      <a href="https://pay.kiwify.com.br/nhHoBYG" class="btn-cta" target="_blank" rel="noopener">${profile.cta_btn}</a>
+      <div class="cta-guarantee">🛡️ Garantia de 7 dias — sem risco</div>
+    </div>
+  `;
+
+  show('s-result');
+  setTimeout(() => {
+    const fill = document.getElementById('score-fill');
+    if (fill) fill.style.width = pct + '%';
+  }, 100);
+
+  try {
+    localStorage.setItem('pqz_result', JSON.stringify({ profile: profile.id, score, pct, name }));
+  } catch(e) {}
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+</script>
+
+</body></html>
