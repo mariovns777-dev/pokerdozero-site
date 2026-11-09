@@ -433,5 +433,8 @@ renderOdds();
 renderChecklists();
 renderGlossary();
 </script>
+<style>#pdz-wm{position:fixed;bottom:0;left:0;right:0;background:rgba(0,0,0,.72);color:rgba(255,255,255,.65);font-size:11px;text-align:center;padding:4px 8px;z-index:9999;pointer-events:none;font-family:monospace;letter-spacing:.3px}</style>
+<div id="pdz-wm" hidden></div>
+<script>(function(){try{var p=new URLSearchParams(location.search),n=p.get('n'),e=p.get('e'),m='';if(e){var s=e.split('@');m=(s[0]||'').charAt(0)+'***@'+(s[1]||'');}var l=[n,m].filter(Boolean).join(' | ');if(l){var el=document.getElementById('pdz-wm');el.textContent='Acesso de: '+l;el.hidden=false;}}catch(x){}})();</script>
 </body>
 </html>
