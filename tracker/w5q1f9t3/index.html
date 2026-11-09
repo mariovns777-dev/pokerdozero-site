@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Tracking — Poker do Zero</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0B0B0B;--card:#111;--elevated:#1A1A1A;--gold:#C9A227;--green:#18A349;--red:#E05252;--blue:#4A9EFF;--text:#F0EDE4;--muted:#888;--border:#2A2A2A;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding-bottom:40px;}
+.hdr{background:linear-gradient(135deg,#0D0D0D 0%,#1A1200 100%);border-bottom:2px solid var(--gold);padding:14px 18px;display:flex;align-items:center;gap:12px;}
+.hdr-logo{width:42px;height:42px;background:var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.hdr-info h1{font-size:17px;font-weight:700;color:var(--gold);}
+.hdr-info p{font-size:11px;color:var(--muted);}
+.badge{margin-left:auto;background:var(--gold);color:#000;font-size:10px;font-weight:700;padding:4px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:1px;flex-shrink:0;}
+.nav{background:var(--card);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;padding:0 10px;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-tab{padding:12px 15px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;text-transform:uppercase;letter-spacing:.5px;}
+.nav-tab:hover{color:var(--text);}
+.nav-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.wrap{padding:16px;max-width:860px;margin:0 auto;}
+.panel{display:none;}.panel.active{display:block;}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+@media(min-width:600px){.stat-grid{grid-template-columns:repeat(4,1fr);}}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:14px;}
+.stat-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:5px;}
+.stat-val{font-size:22px;font-weight:700;color:var(--text);}
+.stat-val.pos{color:var(--green);}
+.stat-val.neg{color:var(--red);}
+.stat-val.gold{color:var(--gold);}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+.chart-box{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:16px;margin-bottom:16px;}
+.chart-box h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:14px;}
+.chart-wrap{position:relative;height:200px;}
+.streak-box{background:linear-gradient(135deg,rgba(201,162,39,.1),rgba(201,162,39,.03));border:1px solid rgba(201,162,39,.3);border-radius:11px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:14px;}
+.streak-num{font-size:36px;font-weight:700;color:var(--gold);line-height:1;}
+.streak-info h4{font-size:14px;font-weight:700;color:var(--gold);}
+.streak-info p{font-size:12px;color:var(--muted);margin-top:3px;}
+.section-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:11px;}
+.mini-table{width:100%;border-collapse:collapse;}
+.mini-table th{text-align:left;padding:7px 9px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1px solid var(--border);}
+.mini-table td{padding:10px 9px;font-size:13px;border-bottom:1px solid var(--border);}
+.mini-table tr:last-child td{border-bottom:none;}
+.pos-r{color:var(--green);font-weight:700;}
+.neg-r{color:var(--red);font-weight:700;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+@media(max-width:420px){.form-row{grid-template-columns:1fr;}}
+.f-label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:5px;}
+.f-input,.f-select,.f-textarea{background:var(--elevated);border:1px solid var(--border);border-radius:8px;padding:10px 11px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s;width:100%;}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:var(--gold);}
+.f-select option{background:var(--elevated);}
+.f-textarea{resize:vertical;min-height:70px;font-family:inherit;}
+.emotion-row{display:flex;gap:7px;}
+.em-btn{flex:1;padding:9px 4px;background:var(--elevated);border:1px solid var(--border);border-radius:7px;cursor:pointer;text-align:center;transition:all .2s;font-size:11px;color:var(--muted);}
+.em-btn:hover{border-color:var(--gold);}
+.em-btn.active{background:rgba(201,162,39,.15);border-color:var(--gold);color:var(--gold);font-weight:700;}
+.em-emoji{font-size:18px;display:block;margin-bottom:3px;}
+.form-sec{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:16px;margin-bottom:14px;}
+.form-sec-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.err-cat{margin-bottom:14px;}
+.err-cat-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;padding:6px 10px;background:var(--elevated);border-radius:6px;}
+.err-items{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+@media(max-width:380px){.err-items{grid-template-columns:1fr;}}
+.err-item{display:flex;align-items:center;gap:7px;cursor:pointer;padding:7px 9px;background:var(--elevated);border:1px solid var(--border);border-radius:7px;transition:all .2s;}
+.err-item:hover{border-color:var(--gold);}
+.err-item.on{border-color:var(--red);background:rgba(224,82,82,.07);}
+.err-box{width:16px;height:16px;border:2px solid var(--border);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.err-item.on .err-box{background:var(--red);border-color:var(--red);}
+.err-chk{color:#fff;font-size:10px;display:none;}
+.err-item.on .err-chk{display:block;}
+.err-name{font-size:12px;color:#bbb;}
+.err-item.on .err-name{color:var(--text);}
+.btn-primary{background:var(--green);color:#fff;border:none;border-radius:9px;padding:13px 24px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;width:100%;}
+.btn-primary:hover{background:#15923f;}
+.btn-secondary{background:transparent;border:1px solid var(--border);border-radius:8px;padding:9px 16px;color:var(--muted);font-size:12px;cursor:pointer;transition:all .2s;}
+.btn-secondary:hover{border-color:var(--gold);color:var(--text);}
+.btn-danger{background:transparent;border:1px solid var(--border);border-radius:7px;padding:5px 10px;color:var(--red);font-size:11px;cursor:pointer;transition:all .2s;}
+.btn-danger:hover{border-color:var(--red);background:rgba(224,82,82,.08);}
+.hist-row{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:13px 14px;margin-bottom:8px;cursor:pointer;transition:border-color .2s;}
+.hist-row:hover{border-color:var(--muted);}
+.hist-top{display:flex;align-items:center;gap:10px;}
+.hist-date{font-size:12px;color:var(--muted);min-width:80px;}
+.hist-type{background:var(--elevated);border-radius:5px;padding:2px 7px;font-size:11px;font-weight:600;color:var(--text);}
+.hist-stake{font-size:12px;color:var(--muted);flex:1;}
+.hist-result{font-size:16px;font-weight:700;min-width:70px;text-align:right;}
+.hist-detail{margin-top:11px;display:none;border-top:1px solid var(--border);padding-top:11px;}
+.hist-row.open .hist-detail{display:block;}
+.hist-det-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+@media(max-width:380px){.hist-det-grid{grid-template-columns:repeat(2,1fr);}}
+.hd-item label{font-size:10px;color:var(--muted);display:block;margin-bottom:2px;}
+.hd-item span{font-size:13px;color:var(--text);}
+.hist-errors{margin-top:9px;}
+.err-tag{background:rgba(224,82,82,.12);border:1px solid rgba(224,82,82,.3);color:var(--red);font-size:11px;padding:2px 7px;border-radius:4px;display:inline-block;margin:2px;}
+.hist-notes{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-state .es-icon{font-size:40px;margin-bottom:12px;}
+.empty-state p{font-size:13px;line-height:1.5;}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+@media(min-width:600px){.metric-grid{grid-template-columns:repeat(3,1fr);}}
+.metric-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:14px;}
+.metric-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:5px;}
+.metric-val{font-size:20px;font-weight:700;}
+.metric-hint{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3;}
+.err-freq-list{list-style:none;}
+.efl-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.efl-item:last-child{border-bottom:none;}
+.efl-name{flex:1;font-size:13px;color:var(--text);}
+.efl-bar-wrap{width:100px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.efl-bar{height:100%;background:var(--red);border-radius:3px;}
+.efl-count{font-size:13px;font-weight:700;color:var(--red);min-width:24px;text-align:right;}
+.state-tbl{width:100%;border-collapse:collapse;}
+.state-tbl th{text-align:left;padding:8px 9px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1px solid var(--border);}
+.state-tbl td{padding:9px;font-size:13px;border-bottom:1px solid var(--border);}
+.state-tbl tr:last-child td{border-bottom:none;}
+.milestone-banner{background:linear-gradient(135deg,rgba(201,162,39,.15),rgba(201,162,39,.05));border:1px solid rgba(201,162,39,.4);border-radius:11px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.milestone-icon{font-size:28px;}
+.milestone-text h4{font-size:14px;font-weight:700;color:var(--gold);}
+.milestone-text p{font-size:12px;color:var(--muted);margin-top:2px;}
+.export-row{display:flex;justify-content:flex-end;margin-bottom:14px;gap:8px;}
+.csv-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;}
+.csv-modal{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;width:100%;max-width:560px;max-height:80vh;display:flex;flex-direction:column;gap:12px;}
+.csv-modal h3{font-size:14px;font-weight:700;color:var(--gold);}
+.csv-modal p{font-size:12px;color:var(--muted);}
+.csv-textarea{background:var(--elevated);border:1px solid var(--border);border-radius:7px;padding:10px;color:var(--text);font-size:11px;font-family:'Courier New',monospace;resize:none;flex:1;min-height:200px;outline:none;}
+.csv-modal-btns{display:flex;gap:8px;}
+.btn-copy{background:var(--green);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-close-csv{background:transparent;border:1px solid var(--border);border-radius:8px;padding:10px 16px;color:var(--muted);font-size:13px;cursor:pointer;}
+.setup-box{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:18px;max-width:400px;margin:40px auto;}
+.setup-box h2{font-size:17px;font-weight:700;color:var(--gold);margin-bottom:6px;}
+.setup-box p{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5;}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:999;transition:transform .3s;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-logo">📊</div>
+  <div class="hdr-info">
+    <h1>Sistema de Tracking</h1>
+    <p>Poker do Zero — Visualize sua evolução</p>
+  </div>
+  <div class="badge">Premium</div>
+</div>
+
+<div class="nav">
+  <div class="nav-tab active" data-panel="dashboard">Dashboard</div>
+  <div class="nav-tab" data-panel="nova">Nova Sessão</div>
+  <div class="nav-tab" data-panel="historico">Histórico</div>
+  <div class="nav-tab" data-panel="analise">Análise</div>
+</div>
+
+<div class="wrap">
+
+<div id="setup-screen" style="display:none;">
+  <div class="setup-box">
+    <h2>🎲 Configuração Inicial</h2>
+    <p>Informe seu bankroll inicial para começar a rastrear sua evolução.</p>
+    <label class="f-label">Bankroll Inicial (R$)</label>
+    <input class="f-input" type="number" id="setup-bankroll" placeholder="1000" style="margin-bottom:14px;">
+    <label class="f-label">Tamanho do BB padrão (R$) — para cálculo de win rate</label>
+    <input class="f-input" type="number" id="setup-bb" placeholder="0.25" step="0.01" style="margin-bottom:16px;">
+    <button class="btn-primary" onclick="saveSetup()">Começar a Rastrear</button>
+  </div>
+</div>
+
+<div class="panel active" id="panel-dashboard">
+  <div id="milestone-area"></div>
+  <div id="streak-area"></div>
+  <div class="stat-grid" id="stat-grid"></div>
+  <div class="chart-box">
+    <h3>📈 Evolução do Bankroll</h3>
+    <div class="chart-wrap"><canvas id="bankroll-chart"></canvas></div>
+  </div>
+  <div class="section-title">Últimas Sessões</div>
+  <div id="recent-sessions"></div>
+</div>
+
+<div class="panel" id="panel-nova">
+  <div class="form-sec">
+    <div class="form-sec-title">📋 Dados da Sessão</div>
+    <div class="form-row">
+      <div>
+        <label class="f-label">Data</label>
+        <input class="f-input" type="date" id="f-date">
+      </div>
+      <div>
+        <label class="f-label">Tipo de Jogo</label>
+        <select class="f-select" id="f-type">
+          <option value="cash-nl">Cash NL Hold'em</option>
+          <option value="cash-plo">Cash PLO</option>
+          <option value="mtt">Torneio MTT</option>
+          <option value="sng">Sit &amp; Go</option>
+          <option value="spin">Spin &amp; Go</option>
+          <option value="live">Cash Live</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label class="f-label">Stake / Nível</label>
+        <input class="f-input" type="text" id="f-stake" placeholder="NL25, $5 MTT, R$50 SNG...">
+      </div>
+      <div>
+        <label class="f-label">Plataforma / Local</label>
+        <input class="f-input" type="text" id="f-platform" placeholder="GGPoker, PokerStars...">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label class="f-label">Duração (horas)</label>
+        <input class="f-input" type="number" id="f-duration" placeholder="2.5" step="0.1">
+      </div>
+      <div>
+        <label class="f-label">Número de Mãos</label>
+        <input class="f-input" type="number" id="f-hands" placeholder="180">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label class="f-label">Buy-in Total (R$)</label>
+        <input class="f-input" type="number" id="f-buyin" placeholder="25.00" step="0.01">
+      </div>
+      <div>
+        <label class="f-label">Resultado (R$) — lucro ou perda</label>
+        <input class="f-input" type="number" id="f-result" placeholder="+85.00 ou -25.00" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label class="f-label">Maior Pote Ganho (R$)</label>
+        <input class="f-input" type="number" id="f-pot-won" placeholder="120" step="0.01">
+      </div>
+      <div>
+        <label class="f-label">Maior Pote Perdido (R$)</label>
+        <input class="f-input" type="number" id="f-pot-lost" placeholder="45" step="0.01">
+      </div>
+    </div>
+  </div>
+
+  <div class="form-sec">
+    <div class="form-sec-title">🧠 Estado Mental</div>
+    <div class="form-row">
+      <div>
+        <label class="f-label">Ao Entrar na Sessão</label>
+        <div class="emotion-row" id="em-entry">
+          <div class="em-btn" data-em="entry" data-val="1"><span class="em-emoji">😤</span>1</div>
+          <div class="em-btn" data-em="entry" data-val="2"><span class="em-emoji">😒</span>2</div>
+          <div class="em-btn" data-em="entry" data-val="3"><span class="em-emoji">😐</span>3</div>
+          <div class="em-btn" data-em="entry" data-val="4"><span class="em-emoji">😊</span>4</div>
+          <div class="em-btn" data-em="entry" data-val="5"><span class="em-emoji">🎯</span>5</div>
+        </div>
+      </div>
+      <div>
+        <label class="f-label">Ao Sair da Sessão</label>
+        <div class="emotion-row" id="em-exit">
+          <div class="em-btn" data-em="exit" data-val="1"><span class="em-emoji">😤</span>1</div>
+          <div class="em-btn" data-em="exit" data-val="2"><span class="em-emoji">😒</span>2</div>
+          <div class="em-btn" data-em="exit" data-val="3"><span class="em-emoji">😐</span>3</div>
+          <div class="em-btn" data-em="exit" data-val="4"><span class="em-emoji">😊</span>4</div>
+          <div class="em-btn" data-em="exit" data-val="5"><span class="em-emoji">🎯</span>5</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-sec">
+    <div class="form-sec-title">⚠️ Erros Desta Sessão (selecione os que cometeu)</div>
+    <div id="errors-form"></div>
+  </div>
+
+  <div class="form-sec">
+    <div class="form-sec-title">📝 Notas</div>
+    <textarea class="f-textarea" id="f-notes" placeholder="Mãos que ficou com dúvida, situações para revisar, o que aprendeu nesta sessão..."></textarea>
+  </div>
+
+  <button class="btn-primary" onclick="saveSession()">✓ Salvar Sessão</button>
+</div>
+
+<div class="csv-overlay" id="csv-overlay" style="display:none;" onclick="if(event.target===this)closeCSV()">
+  <div class="csv-modal">
+    <h3>📋 Exportar Sessões — CSV</h3>
+    <p>Selecione todo o texto abaixo e cole no Excel, Google Sheets ou qualquer editor.</p>
+    <textarea class="csv-textarea" id="csv-text" readonly></textarea>
+    <div class="csv-modal-btns">
+      <button class="btn-copy" onclick="copyCSV()">📋 Copiar Tudo</button>
+      <button class="btn-close-csv" onclick="closeCSV()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="panel-historico">
+  <div class="export-row">
+    <button class="btn-secondary" onclick="exportCSV()">↓ Exportar CSV</button>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<div class="panel" id="panel-analise">
+  <div class="metric-grid" id="metric-grid"></div>
+  <div class="chart-box">
+    <h3>⚠️ Erros Mais Frequentes</h3>
+    <ul class="err-freq-list" id="err-freq-list"></ul>
+  </div>
+  <div class="chart-box">
+    <h3>🧠 Estado Mental × Resultado Médio</h3>
+    <table class="state-tbl">
+      <thead><tr><th>Estado (1-5)</th><th>Descrição</th><th>Sessões</th><th>Resultado Médio</th></tr></thead>
+      <tbody id="state-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ERROR_CATS = [
+  {cat:'A — Seleção de Mãos',items:[
+    {id:'A1',nm:'Abertura de mãos fracas de EP'},
+    {id:'A2',nm:'Limp de posição inicial'},
+    {id:'A3',nm:'Não 3-bet com mãos premium'},
+    {id:'A4',nm:'Call de 3-bet OOP com mão marginal'}
+  ]},
+  {cat:'B — Decisões Pós-Flop',items:[
+    {id:'B1',nm:'C-bet reflexa sem equidade'},
+    {id:'B2',nm:'Slowplay excessivo com mão forte'},
+    {id:'B3',nm:'Calling station (chamar sem odds)'},
+    {id:'B4',nm:'Sizing revela força da mão'}
+  ]},
+  {cat:'C — Sizing',items:[
+    {id:'C1',nm:'Overbetting sem polarização'},
+    {id:'C2',nm:'Underbetting para valor'}
+  ]},
+  {cat:'D — Erros Psicológicos',items:[
+    {id:'D1',nm:'Continuar em tilt'},
+    {id:'D2',nm:'Não respeitar stop-loss'},
+    {id:'D3',nm:'Subir de nível com BK insuficiente'}
+  ]},
+  {cat:'E — Erros Matemáticos',items:[
+    {id:'E1',nm:'Chamar draw sem calcular odds'},
+    {id:'E2',nm:'Superestimar própria equidade'}
+  ]}
+];
+
+const EMOTION_LABELS = {1:'Tilt / Mal humor',2:'Abaixo da média',3:'Neutro',4:'Focado',5:'No fluxo'};
+
+function loadData(){try{const d=localStorage.getItem('pdt-v2');if(d)return JSON.parse(d);}catch(e){}return null;}
+function saveData(d){try{localStorage.setItem('pdt-v2',JSON.stringify(d));}catch(e){}}
+function getData(){let d=loadData();if(!d){d={sessions:[],bankrollStart:1000,bbSize:0.25,setupDone:false};saveData(d);}return d;}
+
+function checkSetup(){
+  const d=getData();
+  if(!d.setupDone){
+    document.getElementById('setup-screen').style.display='block';
+    document.querySelectorAll('.panel').forEach(p=>p.style.display='none');
+  }
+}
+
+function saveSetup(){
+  const bk=parseFloat(document.getElementById('setup-bankroll').value)||1000;
+  const bb=parseFloat(document.getElementById('setup-bb').value)||0.25;
+  const d=getData();d.bankrollStart=bk;d.bbSize=bb;d.setupDone=true;saveData(d);
+  document.getElementById('setup-screen').style.display='none';
+  document.querySelectorAll('.panel').forEach(p=>p.style.display='');
+  document.getElementById('panel-dashboard').classList.add('active');
+  renderDashboard();
+}
+
+function fmt(n){if(n===undefined||n===null||isNaN(n))return '—';const s=n>=0?'+':'';return s+'R$'+Math.abs(n).toFixed(2);}
+function fmtNum(n,dec=1){if(isNaN(n)||!isFinite(n))return '—';return n.toFixed(dec);}
+function today(){return new Date().toISOString().split('T')[0];}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function calcBankroll(sessions,start){let bk=start;return sessions.map(s=>{bk+=s.result;return bk;});}
+
+function renderDashboard(){
+  const d=getData();
+  const sessions=d.sessions||[];
+  const bkValues=calcBankroll(sessions,d.bankrollStart);
+  const currentBk=bkValues.length?bkValues[bkValues.length-1]:d.bankrollStart;
+  const totalResult=sessions.reduce((s,x)=>s+x.result,0);
+  const totalHours=sessions.reduce((s,x)=>s+(x.duration||0),0);
+  const hourlyRate=totalHours>0?totalResult/totalHours:0;
+  const totalHands=sessions.reduce((s,x)=>s+(x.hands||0),0);
+  const winRate=totalHands>0?(totalResult/d.bbSize/totalHands*100):0;
+  const posSessions=sessions.filter(s=>s.result>0).length;
+  const winPct=sessions.length>0?(posSessions/sessions.length*100):0;
+
+  document.getElementById('stat-grid').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Bankroll Atual</div><div class="stat-val gold">R$${currentBk.toFixed(0)}</div><div class="stat-sub">${totalResult>=0?'+':''}R$${totalResult.toFixed(2)} total</div></div>
+    <div class="stat-card"><div class="stat-label">Sessões</div><div class="stat-val">${sessions.length}</div><div class="stat-sub">${winPct.toFixed(0)}% positivas</div></div>
+    <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-val ${winRate>=0?'pos':'neg'}">${fmtNum(winRate)} BB/100</div><div class="stat-sub">${totalHands.toLocaleString()} mãos</div></div>
+    <div class="stat-card"><div class="stat-label">Hourly Rate</div><div class="stat-val ${hourlyRate>=0?'pos':'neg'}">${hourlyRate>=0?'+':''}R$${Math.abs(hourlyRate).toFixed(2)}/h</div><div class="stat-sub">${totalHours.toFixed(1)}h jogadas</div></div>`;
+
+  document.getElementById('streak-area').innerHTML=`
+    <div class="streak-box"><div class="streak-num">🔥 ${sessions.length}</div><div class="streak-info"><h4>Sessões Registradas</h4><p>Continue registrando para ver padrões no seu jogo</p></div></div>`;
+
+  let milestone='';
+  const growth=d.bankrollStart>0?(currentBk-d.bankrollStart)/d.bankrollStart*100:0;
+  if(growth>=100)milestone={icon:'🏆',title:'Bankroll Dobrado!',msg:`Você cresceu ${growth.toFixed(0)}% desde o início.`};
+  else if(growth>=50)milestone={icon:'🥇',title:'Halfway Hero!',msg:`Bankroll cresceu ${growth.toFixed(0)}%.`};
+  else if(growth>=25)milestone={icon:'📈',title:'Em Evolução!',msg:`${growth.toFixed(0)}% de crescimento.`};
+  else if(sessions.length>=5)milestone={icon:'⭐',title:'5 Sessões Registradas',msg:'Os dados começam a contar uma história!'};
+  document.getElementById('milestone-area').innerHTML=milestone?`<div class="milestone-banner"><div class="milestone-icon">${milestone.icon}</div><div class="milestone-text"><h4>${milestone.title}</h4><p>${milestone.msg}</p></div></div>`:'';
+
+  renderBankrollChart(sessions,d);
+
+  const recent=[...sessions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  if(!recent.length){document.getElementById('recent-sessions').innerHTML=`<div class="empty-state"><div class="es-icon">🃏</div><p>Nenhuma sessão registrada ainda.<br>Registre sua primeira sessão para começar.</p></div>`;return;}
+  document.getElementById('recent-sessions').innerHTML=`<table class="mini-table"><thead><tr><th>Data</th><th>Tipo</th><th>Stake</th><th>Duração</th><th>Resultado</th></tr></thead><tbody>${recent.map(s=>`<tr><td>${s.date}</td><td>${typeLabel(s.type)}</td><td>${s.stake||'—'}</td><td>${s.duration?s.duration+'h':'—'}</td><td class="${s.result>=0?'pos-r':'neg-r'}">${fmt(s.result)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function typeLabel(t){const m={'cash-nl':'Cash NL','cash-plo':'Cash PLO','mtt':'MTT','sng':'SNG','spin':'Spin','live':'Live'};return m[t]||t;}
+
+let chartInstance=null;
+function renderBankrollChart(sessions,d){
+  const ctx=document.getElementById('bankroll-chart');
+  if(!ctx)return;
+  if(chartInstance)chartInstance.destroy();
+  const sorted=[...sessions].sort((a,b)=>a.date.localeCompare(b.date));
+  const labels=sorted.map(s=>s.date.slice(5));
+  const bkVals=calcBankroll(sorted,d.bankrollStart);
+  if(!bkVals.length){ctx.getContext('2d').fillStyle='#888';ctx.getContext('2d').fillText('Adicione sessões para ver o gráfico',20,100);return;}
+  const allVals=[d.bankrollStart,...bkVals];
+  const allLabels=['Início',...labels];
+  chartInstance=new Chart(ctx,{type:'line',data:{labels:allLabels,datasets:[{label:'Bankroll (R$)',data:allVals,borderColor:'#C9A227',backgroundColor:'rgba(201,162,39,0.08)',borderWidth:2,pointBackgroundColor:'#C9A227',pointRadius:3,pointHoverRadius:5,fill:true,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1A1A1A',titleColor:'#F0EDE4',bodyColor:'#C9A227',borderColor:'#2A2A2A',borderWidth:1,callbacks:{label:ctx=>`R$ ${ctx.parsed.y.toFixed(2)}`}}},scales:{x:{grid:{color:'#2A2A2A'},ticks:{color:'#888',font:{size:11}}},y:{grid:{color:'#2A2A2A'},ticks:{color:'#888',font:{size:11},callback:v=>'R$'+v}}}}});
+}
+
+function initForm(){
+  document.getElementById('f-date').value=today();
+  document.getElementById('errors-form').innerHTML=ERROR_CATS.map(cat=>`
+    <div class="err-cat"><div class="err-cat-title">${cat.cat}</div><div class="err-items">${cat.items.map(it=>`<div class="err-item" id="err-${it.id}" onclick="toggleErr('${it.id}')"><div class="err-box"><span class="err-chk">✓</span></div><div class="err-name">[${it.id}] ${it.nm}</div></div>`).join('')}</div></div>`).join('');
+}
+
+function toggleErr(id){document.getElementById('err-'+id).classList.toggle('on');}
+
+document.querySelectorAll('.em-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const em=btn.dataset.em;
+    document.querySelectorAll(`.em-btn[data-em="${em}"]`).forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+function getSelectedErrors(){return Array.from(document.querySelectorAll('.err-item.on')).map(e=>e.id.replace('err-',''));}
+function getEmotionVal(em){const active=document.querySelector(`.em-btn[data-em="${em}"].active`);return active?parseInt(active.dataset.val):null;}
+
+function saveSession(){
+  const result=parseFloat(document.getElementById('f-result').value);
+  if(isNaN(result)){showToast('⚠ Informe o resultado da sessão');return;}
+  const d=getData();
+  const session={id:Date.now().toString(),date:document.getElementById('f-date').value||today(),type:document.getElementById('f-type').value,stake:document.getElementById('f-stake').value,platform:document.getElementById('f-platform').value,duration:parseFloat(document.getElementById('f-duration').value)||0,hands:parseInt(document.getElementById('f-hands').value)||0,buyin:parseFloat(document.getElementById('f-buyin').value)||0,result:result,potWon:parseFloat(document.getElementById('f-pot-won').value)||0,potLost:parseFloat(document.getElementById('f-pot-lost').value)||0,emotionEntry:getEmotionVal('entry'),emotionExit:getEmotionVal('exit'),errors:getSelectedErrors(),notes:document.getElementById('f-notes').value};
+  d.sessions.push(session);saveData(d);
+  ['f-result','f-buyin','f-hands','f-duration','f-pot-won','f-pot-lost','f-stake','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('.err-item.on').forEach(e=>e.classList.remove('on'));
+  document.querySelectorAll('.em-btn.active').forEach(b=>b.classList.remove('active'));
+  document.getElementById('f-date').value=today();
+  showToast('✓ Sessão salva com sucesso!');
+  switchPanel('dashboard');renderDashboard();
+}
+
+function renderHistory(){
+  const d=getData();
+  const sessions=[...d.sessions].sort((a,b)=>b.date.localeCompare(a.date));
+  if(!sessions.length){document.getElementById('hist-list').innerHTML=`<div class="empty-state"><div class="es-icon">📋</div><p>Nenhuma sessão registrada ainda.</p></div>`;return;}
+  document.getElementById('hist-list').innerHTML=sessions.map(s=>{
+    const errNames=s.errors.map(eid=>{for(const cat of ERROR_CATS)for(const it of cat.items)if(it.id===eid)return it.nm;return eid;});
+    return `<div class="hist-row" id="hr-${s.id}" onclick="toggleHist('${s.id}')"><div class="hist-top"><span class="hist-date">${s.date}</span><span class="hist-type">${typeLabel(s.type)}</span><span class="hist-stake">${s.stake||''}</span><span class="hist-result ${s.result>=0?'pos-r':'neg-r'}">${fmt(s.result)}</span></div><div class="hist-detail"><div class="hist-det-grid"><div class="hd-item"><label>Plataforma</label><span>${s.platform||'—'}</span></div><div class="hd-item"><label>Duração</label><span>${s.duration?s.duration+'h':'—'}</span></div><div class="hd-item"><label>Mãos</label><span>${s.hands||'—'}</span></div><div class="hd-item"><label>Buy-in</label><span>${s.buyin?'R$'+s.buyin.toFixed(2):'—'}</span></div><div class="hd-item"><label>Maior pote ganho</label><span>${s.potWon?'R$'+s.potWon.toFixed(2):'—'}</span></div><div class="hd-item"><label>Maior pote perdido</label><span>${s.potLost?'R$'+s.potLost.toFixed(2):'—'}</span></div>${s.emotionEntry?`<div class="hd-item"><label>Estado entrada</label><span>${s.emotionEntry}/5 — ${EMOTION_LABELS[s.emotionEntry]}</span></div>`:''} ${s.emotionExit?`<div class="hd-item"><label>Estado saída</label><span>${s.emotionExit}/5 — ${EMOTION_LABELS[s.emotionExit]}</span></div>`:''}</div>${errNames.length?`<div class="hist-errors">${errNames.map(n=>`<span class="err-tag">${n}</span>`).join('')}</div>`:''} ${s.notes?`<div class="hist-notes">📝 ${s.notes}</div>`:''}<div style="margin-top:10px;text-align:right;"><button class="btn-danger" onclick="deleteSession(event,'${s.id}')">🗑 Excluir</button></div></div></div>`;}).join('');
+}
+
+function toggleHist(id){document.getElementById('hr-'+id).classList.toggle('open');}
+
+function deleteSession(ev,id){
+  ev.stopPropagation();
+  if(!confirm('Excluir esta sessão?'))return;
+  const d=getData();d.sessions=d.sessions.filter(s=>s.id!==id);saveData(d);
+  renderHistory();renderDashboard();showToast('Sessão excluída');
+}
+
+function exportCSV(){
+  const d=getData();
+  const cols=['Data','Tipo','Stake','Plataforma','Duração(h)','Mãos','Buy-in','Resultado','PotGanho','PotPerdido','EstadoEntrada','EstadoSaída','Erros','Notas'];
+  const rows=d.sessions.map(s=>[s.date,typeLabel(s.type),`"${s.stake||''}"`,`"${s.platform||''}"`,s.duration,s.hands,s.buyin,s.result,s.potWon,s.potLost,s.emotionEntry||'',s.emotionExit||'',(s.errors||[]).join(';'),`"${(s.notes||'').replace(/"/g,"'")}"`].join(','));
+  const csv=[cols.join(','),...rows].join('\n');
+  document.getElementById('csv-text').value=csv;
+  document.getElementById('csv-overlay').style.display='flex';
+}
+function closeCSV(){document.getElementById('csv-overlay').style.display='none';}
+function copyCSV(){const ta=document.getElementById('csv-text');ta.select();ta.setSelectionRange(0,99999);try{document.execCommand('copy');showToast('CSV copiado!');}catch(e){showToast('Selecione e copie manualmente');}closeCSV();}
+
+function renderAnalysis(){
+  const d=getData();
+  const sessions=d.sessions||[];
+  if(!sessions.length){document.getElementById('metric-grid').innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">📊</div><p>Registre sessões para ver análises.</p></div>`;document.getElementById('err-freq-list').innerHTML='<li style="color:var(--muted);padding:12px;">Sem dados.</li>';document.getElementById('state-tbody').innerHTML='';return;}
+  const totalResult=sessions.reduce((s,x)=>s+x.result,0);
+  const totalHours=sessions.reduce((s,x)=>s+(x.duration||0),0);
+  const totalHands=sessions.reduce((s,x)=>s+(x.hands||0),0);
+  const hourly=totalHours>0?totalResult/totalHours:0;
+  const winRate=totalHands>0?(totalResult/d.bbSize/totalHands*100):null;
+  const mttSessions=sessions.filter(s=>s.type==='mtt');
+  const mttROI=mttSessions.length>0?(mttSessions.reduce((s,x)=>s+x.result,0)/mttSessions.reduce((s,x)=>s+(x.buyin||0),1)*100):null;
+  const bkValues=calcBankroll(sessions,d.bankrollStart);
+  const currentBk=bkValues[bkValues.length-1]||d.bankrollStart;
+  const bkGrowth=d.bankrollStart>0?(currentBk-d.bankrollStart)/d.bankrollStart*100:0;
+  document.getElementById('metric-grid').innerHTML=`
+    <div class="metric-card"><div class="metric-label">Win Rate (BB/100)</div><div class="metric-val ${(winRate||0)>=0?'pos':'neg'}">${winRate!==null?fmtNum(winRate):'—'}</div><div class="metric-hint">Mínimo 30k mãos para ser confiável</div></div>
+    <div class="metric-card"><div class="metric-label">Hourly Rate</div><div class="metric-val ${hourly>=0?'pos':'neg'}">${hourly>=0?'+':''}R$${Math.abs(hourly).toFixed(2)}</div><div class="metric-hint">por hora jogada</div></div>
+    <div class="metric-card"><div class="metric-label">ROI MTT</div><div class="metric-val ${(mttROI||0)>=0?'pos':'neg'}">${mttROI!==null?fmtNum(mttROI,1)+'%':'—'}</div><div class="metric-hint">Mínimo 100 torneios</div></div>
+    <div class="metric-card"><div class="metric-label">Crescimento BK</div><div class="metric-val ${bkGrowth>=0?'pos':'neg'}">${bkGrowth>=0?'+':''}${bkGrowth.toFixed(1)}%</div><div class="metric-hint">vs. bankroll inicial</div></div>
+    <div class="metric-card"><div class="metric-label">Sessões Positivas</div><div class="metric-val">${(sessions.filter(s=>s.result>0).length/sessions.length*100).toFixed(0)}%</div><div class="metric-hint">de ${sessions.length} sessões totais</div></div>
+    <div class="metric-card"><div class="metric-label">Resultado Total</div><div class="metric-val ${totalResult>=0?'pos':'neg'}">${fmt(totalResult)}</div><div class="metric-hint">${totalHands.toLocaleString()} mãos / ${totalHours.toFixed(1)}h</div></div>`;
+  const errCount={};
+  sessions.forEach(s=>(s.errors||[]).forEach(e=>{errCount[e]=(errCount[e]||0)+1;}));
+  const sorted=Object.entries(errCount).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxCount=sorted.length?sorted[0][1]:1;
+  document.getElementById('err-freq-list').innerHTML=sorted.length?sorted.map(([eid,cnt])=>{let name=eid;for(const cat of ERROR_CATS)for(const it of cat.items)if(it.id===eid)name=`[${eid}] ${it.nm}`;return `<li class="efl-item"><span class="efl-name">${name}</span><div class="efl-bar-wrap"><div class="efl-bar" style="width:${cnt/maxCount*100}%"></div></div><span class="efl-count">${cnt}x</span></li>`;}).join(''):'<li style="color:var(--muted);padding:12px 0;">Nenhum erro registrado ainda.</li>';
+  const stateData={};
+  sessions.forEach(s=>{const em=s.emotionEntry;if(!em)return;if(!stateData[em])stateData[em]={count:0,total:0};stateData[em].count++;stateData[em].total+=s.result;});
+  document.getElementById('state-tbody').innerHTML=[1,2,3,4,5].map(em=>{const sd=stateData[em];const avg=sd?sd.total/sd.count:null;return `<tr><td style="font-size:16px">${['😤','😒','😐','😊','🎯'][em-1]} ${em}</td><td style="color:var(--muted)">${EMOTION_LABELS[em]}</td><td>${sd?sd.count:'0'}</td><td class="${avg===null?'':avg>=0?'pos-r':'neg-r'}">${avg!==null?(avg>=0?'+':'')+'R$'+Math.abs(avg).toFixed(2):'—'}</td></tr>`;}).join('');
+}
+
+function switchPanel(name){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  const tab=document.querySelector(`.nav-tab[data-panel="${name}"]`);if(tab)tab.classList.add('active');
+  const panel=document.getElementById('panel-'+name);if(panel)panel.classList.add('active');
+  if(name==='dashboard')renderDashboard();
+  if(name==='historico')renderHistory();
+  if(name==='analise')renderAnalysis();
+  if(name==='nova')initForm();
+}
+
+document.querySelectorAll('.nav-tab').forEach(tab=>{tab.addEventListener('click',()=>switchPanel(tab.dataset.panel));});
+
+checkSetup();
+const _d=getData();
+if(_d.setupDone){renderDashboard();initForm();}
+</script>
+</body>
+</html>
