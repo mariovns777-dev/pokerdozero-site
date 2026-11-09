@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poker do Zero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #09090c;
+  --bg2: #0f0f14;
+  --bord: #1e1e2a;
+  --fg: #ede5d5;
+  --fg2: #9d97ac;
+  --gold: #c9a84c;
+  --red: #c0392b;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 20px 60px;
+}
+.avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--red), var(--gold));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  margin-bottom: 14px;
+}
+.name {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--fg);
+  margin-bottom: 4px;
+}
+.handle {
+  font-size: 13px;
+  color: var(--fg2);
+  margin-bottom: 6px;
+}
+.tagline {
+  font-size: 13px;
+  color: var(--fg2);
+  text-align: center;
+  max-width: 28ch;
+  line-height: 1.5;
+  margin-bottom: 36px;
+}
+.suits {
+  font-size: 11px;
+  letter-spacing: .3em;
+  color: var(--fg2);
+  margin-bottom: 36px;
+  margin-top: -24px;
+}
+.suits .r { color: var(--red); }
+.links {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.link-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--bord);
+  background: var(--bg2);
+  color: var(--fg);
+  transition: transform .15s, border-color .15s, background .15s;
+  gap: 12px;
+}
+.link-btn:hover { transform: translateY(-2px); border-color: #2e2e3e; background: #131318; }
+.link-btn.featured {
+  background: linear-gradient(135deg, #1a1208, #1f1810);
+  border-color: rgba(201,168,76,.4);
+}
+.link-btn.featured:hover { border-color: var(--gold); }
+.link-left { display: flex; align-items: center; gap: 12px; }
+.link-icon { font-size: 20px; flex-shrink: 0; }
+.link-info { display: flex; flex-direction: column; }
+.link-title { font-size: 14px; font-weight: 600; color: var(--fg); }
+.link-sub { font-size: 11px; color: var(--fg2); font-weight: 400; margin-top: 1px; }
+.link-arrow { color: var(--fg2); font-size: 16px; flex-shrink: 0; }
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: var(--gold);
+  color: #0a0808;
+  padding: 2px 7px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--fg2);
+  align-self: flex-start;
+  margin-top: 8px;
+  margin-bottom: -4px;
+  padding-left: 4px;
+}
+.footer {
+  margin-top: 48px;
+  font-size: 11px;
+  color: var(--bord);
+}
+</style>
+</head>
+<body>
+
+<div class="avatar">🃏</div>
+<div class="name">Poker do Zero</div>
+<div class="handle">@pokerdozero</div>
+<div class="tagline">Do básico à primeira mesa de dinheiro real</div>
+<div class="suits">♠ <span class="r">♥ ♦</span> ♣</div>
+
+<div class="links">
+
+  <span class="section-label">🎯 Comece aqui</span>
+
+  <a href="https://bit.ly/4zvWyld" class="link-btn featured">
+    <div class="link-left">
+      <span class="link-icon">🃏</span>
+      <div class="link-info">
+        <span class="link-title">Qual é o seu perfil de jogador?</span>
+        <span class="link-sub">Quiz gratuito · 2 minutos · 4 perfis</span>
+      </div>
+    </div>
+    <span class="badge">Grátis</span>
+  </a>
+
+  <span class="section-label">📦 Produtos</span>
+
+  <a href="https://pay.kiwify.com.br/nhHoBYG" class="link-btn">
+    <div class="link-left">
+      <span class="link-icon">🎓</span>
+      <div class="link-info">
+        <span class="link-title">Treinador Interativo de Poker</span>
+        <span class="link-sub">14 capítulos · Quizzes · Hand Trainer — R$47</span>
+      </div>
+    </div>
+    <span class="link-arrow">→</span>
+  </a>
+
+  <a href="https://pay.kiwify.com.br/XLbAFIN" class="link-btn">
+    <div class="link-left">
+      <span class="link-icon">📦</span>
+      <div class="link-info">
+        <span class="link-title">Kit Completo de Poker do Zero</span>
+        <span class="link-sub">Treinador + Guia + Tracker — R$97</span>
+      </div>
+    </div>
+    <span class="link-arrow">→</span>
+  </a>
+
+  <a href="https://pay.kiwify.com.br/Sp5P0iJ" class="link-btn">
+    <div class="link-left">
+      <span class="link-icon">👥</span>
+      <div class="link-info">
+        <span class="link-title">Grupo VIP Poker do Zero</span>
+        <span class="link-sub">Comunidade + análise de mãos — R$37/mês</span>
+      </div>
+    </div>
+    <span class="link-arrow">→</span>
+  </a>
+
+</div>
+
+<div class="footer">pokerdozero.com.br</div>
+
+</body>
+</html>
